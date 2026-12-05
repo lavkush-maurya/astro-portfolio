@@ -6,6 +6,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import JournalSection from '../components/JournalSection.astro';
 import Seo from '../components/Seo.astro';
+import { getProfileStats } from '../lib/profile-stats';
 interface Props { html: string; home?: boolean; }
 const { html, home = false } = Astro.props;
 const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1] || 'Lavkush Maurya';
@@ -15,6 +16,11 @@ let body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/)?.[1] || '';
 body = body.replace(/(?:\.\.\/)*assets\//g, '/assets/');
 let main = (body.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1] || '').replace(/<footer[\s\S]*?<\/footer>/, '');
 main = main.replace('class="wing-sequence"', 'class="wing-sequence enhanced"');
+if (home) {
+  const stats = getProfileStats();
+  main = main.replace('<dt>4+</dt>', `<dt data-profile-stat="years">${stats.years}+</dt>`)
+    .replace('<dt>18+</dt>', `<dt data-profile-stat="sites">${stats.sites}+</dt>`);
+}
 // Audio is loaded by the shared header on every page.
 const scripts = [...body.matchAll(/<script[\s\S]*?<\/script>/g)].map(match => match[0]).filter(script => !script.includes('/assets/js/effects.js')).join('');
 ---
@@ -38,4 +44,26 @@ const scripts = [...body.matchAll(/<script[\s\S]*?<\/script>/g)].map(match => ma
   <SiteFooter home={home} />
   <Fragment set:html={scripts} />
   <PageScrollbar />
+  <script>
+    import { getProfileStats } from '../lib/profile-stats';
+    // Refresh static HTML without needing another deployment after a rollover.
+    function updateProfileStats() {
+      const stats = getProfileStats();
+      for (const key of ['years', 'sites'] as const) {
+        document.querySelectorAll(`[data-profile-stat="${key}"]`).forEach(element => {
+          element.textContent = `${stats[key]}+`;
+        });
+      }
+    }
+    updateProfileStats();
+    document.addEventListener('astro:page-load', updateProfileStats);
+    window.addEventListener('pageshow', updateProfileStats);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) updateProfileStats();
+    });
+    // Also handle a page left open across midnight/month/year boundaries.
+    if (document.querySelector('[data-profile-stat]')) {
+      setInterval(() => { if (!document.hidden) updateProfileStats(); }, 60_000);
+    }
+  </script>
 </body></html>
