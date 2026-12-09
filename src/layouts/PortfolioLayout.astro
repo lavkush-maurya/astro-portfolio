@@ -1,4 +1,5 @@
 ---
+import Analytics from '@vercel/analytics/astro';
 import SpotifyNowPlaying from '../components/SpotifyNowPlaying.astro';
 import { spotifyEnabled } from '../config/features';
 import PageScrollbar from '../components/PageScrollbar.astro';
@@ -37,7 +38,7 @@ const scripts = [...body.matchAll(/<script[\s\S]*?<\/script>/g)].map(match => ma
   {home ? <><link rel="stylesheet" href="/assets/gallery.css" /><link rel="stylesheet" href="/assets/wing-scroll.css" /><link rel="stylesheet" href="/assets/controls17.css" /><link rel="preload" as="image" media="(max-width:760px)" href="/assets/gotham-mobile.webp" /><link rel="preload" as="image" media="(min-width:760.01px)" href="/assets/gotham.webp" /></> : <link rel="stylesheet" href="/assets/service.css" />}
   <link rel="stylesheet" href="/assets/nav-bat.css" />
   {schemas.map(schema => <script is:inline type="application/ld+json" set:html={schema} />)}
-</head><body id="top" class:list={{ 'portfolio-home': home }}>
+<Analytics /></head><body id="top" class:list={{ 'portfolio-home': home }}>
   {spotifyEnabled && <SpotifyNowPlaying />}
   <SiteHeader home={home} />
   <div class:list={{ 'service-page': !home }}><main id="main"><Fragment set:html={main} />{home && <JournalSection />}</main></div>

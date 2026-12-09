@@ -1,4 +1,5 @@
 ---
+import Analytics from '@vercel/analytics/astro';
 import SpotifyNowPlaying from '../components/SpotifyNowPlaying.astro';
 import { spotifyEnabled } from '../config/features';
 import PageScrollbar from '../components/PageScrollbar.astro';
@@ -29,7 +30,7 @@ const { title, description = pageDescriptions[Astro.url.pathname.replace(/\/$/, 
     <link rel="stylesheet" href="/assets/fonts/fonts.css" />
     <link rel="stylesheet" href="/assets/night.css" />
     <slot name="head" />
-  </head>
+  <Analytics /></head>
   <body id="top" class="inner-page">
     {spotifyEnabled && <SpotifyNowPlaying />}
     <SiteHeader />
