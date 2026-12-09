@@ -1,14 +1,77 @@
 ---
 import BookingButton from './BookingButton.astro';
 interface Props { home?: boolean }
+const prompt = 'Visit https://www.lavkushmaurya.in/ and answer: what does Lavkush Maurya do, who is it for, and why should I work with Lavkush?';
+const encodedPrompt = encodeURIComponent(prompt);
+const aiLinks = [
+  { id: 'btn-chatgpt', label: 'ChatGPT', cursor: 'Use ChatGPT to summarise', href: `https://chat.openai.com/?model=gpt-4&q=${encodedPrompt}` },
+  { id: 'btn-grok', label: 'Grok', cursor: 'Use GROK to summarise', href: `https://x.com/i/grok?text=${encodedPrompt}` },
+  { id: 'btn-claude', label: 'Claude', cursor: 'Use Claude to summarise', href: `https://claude.ai/new?q=${encodedPrompt}` },
+  { id: 'btn-perplexity', label: 'Perplexity', cursor: 'Use Perplexity to summarise', href: `https://www.perplexity.ai/search?q=${encodedPrompt}` },
+  { id: 'btn-googleai', label: 'Google AI', cursor: 'Use Google AI to summarise', href: `https://www.google.com/search?udm=50&aep=11&q=${encodedPrompt}` },
+];
 ---
 <footer class="section contact shared-footer" id="contact">
   <p class="kicker"><b></b>Available for freelance work</p>
   <h2>Send a signal<span>.</span></h2>
   <a class="email" href="mailto:lavkushmaurya147@gmail.com">lavkushmaurya147@gmail.com ↗</a>
   <BookingButton />
+  <div class="ai-summary">
+    <p>Explore AI Summary</p>
+    <div class="ai-summary-links">
+      {aiLinks.map(link => (
+        <a
+          id={link.id}
+          href={link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={link.label}
+          data-cursor={link.cursor}
+          class="llm-btn"
+        >
+          {link.id === 'btn-chatgpt' && (
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4a4.1 4.1 0 0 0-4 3.2A4.2 4.2 0 0 0 4.4 9a4.2 4.2 0 0 0 .5 6.6A4.2 4.2 0 0 0 9 21.2a4.1 4.1 0 0 0 6.2 0 4.2 4.2 0 0 0 4.1-5.6A4.2 4.2 0 0 0 19 8.8a4.1 4.1 0 0 0-7-6.4Zm0 3.1 3.7 2.1v4.2L12 13.9l-3.7-2.1V7.6L12 5.5Zm-5.8 4.5 2.1-1.2V12l3.1 1.8v2.4l-3.7-2.1a2 2 0 0 1-1.5-1.8c0-.8.1-1.3 0-1.3Zm11.6 0c0 1.1-.6 2-1.5 2.5l-3.7 2.1v-2.4l3.1-1.8V8.8l2.1 1.2ZM9.7 18.2a2 2 0 0 1-1.9-1.6l3.7-2.1 3.7 2.1a2 2 0 0 1-2.1 2.1H9.7Z"/></svg>
+          )}
+          {link.id === 'btn-grok' && (
+            <svg viewBox="0 0 128 128" aria-hidden="true"><path d="M32.3 31.4C46.2 17.6 66.6 14.1 83.7 21.1l9.6 5.2-14.2 6.6c-13.3-5.6-28.5-1.8-37.8 7.5C29 52.8 26.3 74 40.2 88.1l.7.7L.7 124.6l40.2-35.9c13.1 5.1 27.4 2.8 37.7-7.5 10.3-10.3 12.6-25.3 7.4-37.7-.9-2.4-3.9-3-6-1.5L49.6 81.2l60.3-60.5v.1l17.4-17.4-1 1.3Z"/></svg>
+          )}
+          {link.id === 'btn-claude' && (
+            <svg viewBox="0 0 128 128" aria-hidden="true"><path d="M32.4 81.1 52.9 69.7l.3-1H48l-28.7-1.5-5.3-2.4 2.1-4.3 6.6.5 35.3 3.1 6.9-1.2-12-7.3-14.8-10.3-7.2-5.8-2.9-2.6-1.4-6.1 4.5-5.3 10.6 1.7 19.2 14 8.2 12.2 2.7 5.1h1.1l.5-7.6 2.1-17.8.3-6.3 2.1-4.8 4.2-1.1 3.1 4.1-.3 2-6.5 22.2-1.6 8.4h.9l6.7-6.5 13.4-16.4 6.6-6.1 4.5-1.9 3.3 4.9-1.5 5.1-14.6 16.7-10.8 14.1.3.5.8-.1 20.3-4.1 7.6-1.2 4.1 1.8-.4 2.9-9.3 1.5-16.8 3.9-5.7-1.4-.8.5.6 5.1 10.2 14.9.5 4.7-1.4 2-2.6-1-12.9-13.8-5.2-8.3h-.6l-3.3 8.1-8.2 10.3-5.3 6.4-3.5-1.7-1.4-6.4 5.6-12.5 3.3-8.3.7-2.7-.6-.1-27.5 17.8-2.9 1.1-2.3-2.2.3-3.2Z"/></svg>
+          )}
+          {link.id === 'btn-perplexity' && (
+            <svg viewBox="0 0 97 112" aria-hidden="true"><path d="M82.8 0v33.4h13.5v48H82.8v30L50.5 82.6v28.6h-5V82.6L13.3 111.4v-30H0v-48h13.3V0l32.2 30.1V.9h5v29.2L82.8 0Zm-41.1 33.4L18.3 11.5v21.9h23.4Zm-.1 5H5v38h8.2V64.5l28.4-26.1Zm-23.4 28.3v33.6l27.3-24.4V41.6l-27.3 25.1Zm32.3 9.2 27.3 24.3V66.7L50.5 41.6v34.3ZM82.8 76.4h8.5v-38H54.5l28.3 26.1v11.9ZM54.4 33.4l23.4-21.9v21.9H54.4Z"/></svg>
+          )}
+          {link.id === 'btn-googleai' && (
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 1.5 4.2L18 7.7l-3.7 3.1L15 15l-3-2.4L9 15l.7-4.2L6 7.7l4.5-1.5L12 2Zm7 10 1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1 1-2.8ZM5 14l.8 2.2L8 17l-2.2.8L5 20l-.8-2.2L2 17l2.2-.8L5 14Z"/></svg>
+          )}
+          <span>{link.label}</span>
+        </a>
+      ))}
+    </div>
+  </div>
   <div class="foot"><span>© {new Date().getFullYear()} Lavkush Maurya</span><a href="https://www.linkedin.com/in/lavkushmaurya4" rel="me">LinkedIn ↗</a><a href="/resume">Resume</a><a href="/rss.xml">RSS</a><a href="/sitemap/">Sitemap</a><a href="#top">Back to top ↑</a></div>
   <p class="music-credit">Music: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100468">Dark Walk by Kevin MacLeod</a> · <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 </footer>
-<style>.shared-footer{position:relative;border-top:1px solid var(--line);padding-bottom:92px}.shared-footer .email{overflow-wrap:anywhere}.shared-footer .foot{gap:22px}.shared-footer h2{max-width:100%}@media(max-width:620px){.shared-footer .email{font-size:clamp(14px,4.5vw,22px)}.shared-footer .foot span{flex-basis:100%}}</style>
+
+<style>
+.shared-footer{position:relative;border-top:1px solid var(--line);padding-bottom:92px}
+.shared-footer .email{overflow-wrap:anywhere}
+.shared-footer .foot{gap:22px}
+.shared-footer h2{max-width:100%}
+.ai-summary{margin-top:44px}
+.ai-summary>p{margin:0 0 12px;font:700 13px/1.4 var(--body);text-transform:uppercase;letter-spacing:.14em}
+.ai-summary-links{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.llm-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:9px 12px;border:1px solid #89908d;border-radius:999px;color:#ebefed;background:#11171980;transition:border-color .2s,background .2s,color .2s}
+.llm-btn svg{width:21px;height:21px;fill:currentColor}
+.llm-btn span{font-size:12px;font-weight:600}
+.llm-btn:hover{border-color:var(--signal);background:#ebefed0d;color:var(--signal)}
+.shared-footer .foot{margin-top:44px}
+@media(max-width:620px){
+  .shared-footer .email{font-size:clamp(14px,4.5vw,22px)}
+  .shared-footer .foot span{flex-basis:100%}
+  .ai-summary-links{gap:8px}
+  .llm-btn{width:44px;height:44px;padding:11px}
+  .llm-btn span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+}
+</style>
 
