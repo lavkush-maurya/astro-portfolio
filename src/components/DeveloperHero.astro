@@ -13,6 +13,18 @@ import BookingButton from './BookingButton.astro';
     </div>
     <BookingButton />
   </div>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <!-- Fade neutral highlights to transparent from 235 to 248.
+           The green channel keeps the orange shirt ink opaque. -->
+      <filter id="portrait-key" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+        <feColorMatrix values="1 0 0 0 0
+                               0 1 0 0 0
+                               0 0 1 0 0
+                               0 -19.6154 0 19.0769 0" />
+      </filter>
+    </defs>
+  </svg>
   <div class="print">
     <img src="/assets/lavkush-studio.webp" width="1254" height="1254" alt="Lavkush Maurya" fetchpriority="high" />
     <img class="shirt" src="/assets/shirt-print.webp" width="1254" height="254" alt="Full stack developer" />
@@ -47,19 +59,9 @@ import BookingButton from './BookingButton.astro';
   .location span:not(:empty) {font:400 .85em var(--mono);margin-left:.3em;padding-left:1em;border-left:1px solid var(--line)}
   .print {
     position:absolute;bottom:0;right:0;width:min(56vw,86svh);aspect-ratio:1;
-    mix-blend-mode:multiply;
+    filter:url(#portrait-key);
   }
   .print img,.print canvas {position:absolute;inset:0;width:100%;height:100%;margin:0}
-  /* Mobile Safari can composite the masked images separately from the hero.
-     Match the portrait's white directly, including in landscape. */
-  @media (any-pointer:coarse), (max-width:900px) {
-    .studio {background:#fff}
-    .print {mix-blend-mode:normal}
-  }
-  .print img {filter:brightness(1.05)}
-  .print img:first-child {
-    mask-image:linear-gradient(transparent,black 1.2%);
-  }
   /* The fabric panel matches the bottom 254 rows of the original portrait.
      Blend above the lettering and let pointer coordinates stay image-relative. */
   .print .shirt {

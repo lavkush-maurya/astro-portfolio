@@ -103,7 +103,28 @@ document.addEventListener('play', event => {
   }
 }, true);
 
-// A light mechanical key sound with a firmer, lower click on activation.
+// Short, damped key sounds. Render each once and reuse the buffers.
+const keySounds = new Map();
+function keySound(click) {
+  if (keySounds.has(click)) return keySounds.get(click);
+  const rate = ctx.sampleRate;
+  const sound = ctx.createBuffer(1, Math.ceil(rate * (click ? .14 : .078)), rate);
+  const samples = sound.getChannelData(0);
+  const pitch = click ? 370 : 840;
+  let grain = 0;
+  for (let i = 0; i < samples.length; i++) {
+    const t = i / rate;
+    grain += (Math.random() * 2 - 1 - grain) * .38;
+    const phase = Math.PI * 2 * pitch * t;
+    const impact = grain * Math.exp(-310 * t);
+    const body = Math.sin(phase) * Math.exp(-(click ? 66 : 115) * t);
+    const edge = Math.sin(phase * 2.64) * Math.exp(-190 * t);
+    const rebound = click && t > .022 ? grain * Math.exp(-210 * (t - .022)) : 0;
+    samples[i] = Math.min(1, t * 2500) * (.8 * impact + .43 * body + .2 * edge + .38 * rebound);
+  }
+  keySounds.set(click, sound);
+  return sound;
+}
 const interactive = 'a[href],button,summary,[role="button"]';
 let lastTick = -Infinity;
 function tick(event) {
@@ -118,18 +139,14 @@ function tick(event) {
     if (event.type === 'focusin' && !target.matches(':focus-visible')) return;
     lastTick = now;
   }
-  const tone = ctx.createOscillator();
-  const envelope = ctx.createGain();
-  tone.type = click ? 'triangle' : 'sine';
-  tone.frequency.setValueAtTime(click ? 760 : 1120, now);
-  tone.frequency.exponentialRampToValueAtTime(click ? 155 : 520, now + .052);
-  envelope.gain.setValueAtTime(.0001, now);
-  envelope.gain.exponentialRampToValueAtTime(click ? .085 : .044, now + .004);
-  envelope.gain.exponentialRampToValueAtTime(.0001, now + (click ? .105 : .064));
-  tone.connect(envelope).connect(master);
-  tone.onended = () => { tone.disconnect(); envelope.disconnect(); };
-  tone.start(now);
-  tone.stop(now + .11);
+  const key = ctx.createBufferSource();
+  const level = ctx.createGain();
+  key.buffer = keySound(click);
+  key.playbackRate.value = .97 + Math.random() * .06;
+  level.gain.value = click ? .18 : .095;
+  key.connect(level).connect(master);
+  key.onended = () => { key.disconnect(); level.disconnect(); };
+  key.start();
 }
 for (const event of ['pointerover', 'focusin', 'click']) document.addEventListener(event, tick);
 
