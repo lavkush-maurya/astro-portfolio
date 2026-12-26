@@ -1,0 +1,44 @@
+---
+// Racing capitals. Individual widths and the clipped corners match the LM mark.
+const letters = {
+  L:[78,'M0 0H30V116H78V144H0Z'],
+  A:[102,'M0 144 26 0H76L102 144H71L67 116H35L31 144ZM39 90H63L51 18Z'],
+  V:[100,'M0 0H32L50 117 68 0H100L73 144H27Z'],
+  K:[99,'M0 0H30V60L63 0H97L59 65 99 144H64L38 93 30 107V144H0Z'],
+  U:[92,'M0 0H30V112L35 117H57L62 112V0H92V124L72 144H20L0 124Z'],
+  S:[92,'M0 97H30V113L34 117H58L62 113V91L58 87H20L0 67V20L20 0H72L92 20V47H62V31L58 27H34L30 31V54L34 58H72L92 78V124L72 144H20L0 124Z'],
+  H:[94,'M0 0H30V57H64V0H94V144H64V85H30V144H0Z'],
+  M:[122,'M0 0H43L61 82 79 0H122V144H94V50L73 144H49L28 50V144H0Z'],
+  R:[97,'M0 0H73L93 20V75L74 94 97 144H63L43 96H30V144H0ZM30 27V69H58L63 64V32L58 27Z'],
+  Y:[100,'M0 0H33L50 58 67 0H100L65 94V144H35V94Z'],
+} as const;
+const words = ['LAVKUSH','MAURYA'].map(name => {
+  let offset = 0;
+  const paths = [...name].map((letter,i) => {
+    const [width,d] = letters[letter as keyof typeof letters];
+    if (letter==='V' || (letter==='A' && name[i-1]==='Y')) offset-=15;
+    const x = offset;
+    offset += width + 7;
+    return {x,d};
+  });
+  return {paths,width:offset + 20};
+});
+---
+<div role="heading" aria-level="1">
+  <span class="sr-only">Lavkush Maurya</span>
+  {words.map(word =>
+    <svg viewBox={`0 0 ${word.width} 144`} fill="currentColor" fill-rule="evenodd" preserveAspectRatio="none" aria-hidden="true">
+      <g transform="translate(27 0) skewX(-10.6)">
+        {word.paths.map(({x,d}) => <path transform={`translate(${x} 0)`} d={d}/>)}
+      </g>
+    </svg>)}
+</div>
+<style>
+  div {display:grid;grid-template-rows:1fr 1fr;gap:1.6%;line-height:0;aspect-ratio:2.05;padding-bottom:1%}
+  svg {width:100%;height:100%;min-height:0;display:block}
+  @media(prefers-reduced-motion:no-preference){
+    svg {animation:launch .7s cubic-bezier(.18,.78,.22,1) backwards}
+    svg+svg {animation-delay:.085s}
+    @keyframes launch {from{opacity:0;translate:9% 0;clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+  }
+</style>

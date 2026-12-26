@@ -1,0 +1,109 @@
+---
+import BookingButton from './BookingButton.astro';
+---
+<section class="studio" aria-label="Introduction">
+  <div class="bio">
+    <h1>Lavkush<br/>Maurya<span aria-hidden="true"></span></h1>
+    <div class="location">
+      <svg width="24" height="24" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+        <circle cx="20" cy="20" r="18"/><ellipse cx="20" cy="20" rx="9" ry="18"/>
+        <path d="M2 20h36M5 10q15 6 30 0M5 30q15-6 30 0M20 2v36"/>
+      </svg>
+      Bengaluru, India <span data-clock></span>
+    </div>
+    <BookingButton />
+  </div>
+  <div class="print">
+    <img src="/assets/lavkush-studio.webp" width="1254" height="1254" alt="Lavkush Maurya" fetchpriority="high" />
+    <img class="shirt" src="/assets/shirt-print.webp" width="1254" height="254" alt="Full stack developer" />
+    <canvas aria-hidden="true"></canvas>
+  </div>
+</section>
+<script>
+  import { mountCodePrint } from '../lib/code-print';
+  mountCodePrint(document.querySelector<HTMLElement>('.studio .print')!);
+</script>
+<style>
+  .studio {
+    position:relative;isolation:isolate;overflow:hidden;
+    height:100svh;min-height:520px;padding:var(--mast) var(--pad) 0;
+    display:flex;align-items:center;background:var(--paper);
+  }
+  .bio {position:relative;z-index:1;margin-bottom:var(--mast)}
+  .location {display:flex;align-items:center}
+  .bio :global(.booking-action) {margin-top:clamp(20px,3.6svh,40px)}
+  .bio :global(.booking-button) {
+    --fill:#b52b0c;
+    font:570 clamp(16px,1.22vw,22px)/1.25 var(--display);letter-spacing:-.015em;
+    padding:1em 1.3em;
+  }
+  h1 {
+    font:635 min(12.4vw,21svh)/.89 var(--display);letter-spacing:-.026em;
+    margin:0 0 .27em -.048em;
+  }
+  h1 span {display:inline-block;width:.41em;height:.079em;background:var(--red);margin-left:.075em}
+  .location {gap:.65em;font:480 clamp(16px,1.28vw,25px) var(--display);letter-spacing:-.02em}
+  .location svg {transform:rotate(-18deg);width:1.38em;height:auto}
+  .location span:not(:empty) {font:400 .85em var(--mono);margin-left:.3em;padding-left:1em;border-left:1px solid var(--line)}
+  .print {
+    position:absolute;bottom:0;right:0;width:min(56vw,86svh);aspect-ratio:1;
+    mix-blend-mode:multiply;
+  }
+  .print img,.print canvas {position:absolute;inset:0;width:100%;height:100%;margin:0}
+  .print img {filter:contrast(1.04)}
+  /* The fabric panel matches the bottom 254 rows of the original portrait.
+     Blend above the lettering and let pointer coordinates stay image-relative. */
+  .print .shirt {
+    top:auto;height:auto;pointer-events:none;
+    mask-image:linear-gradient(transparent,black 32%);
+  }
+  .print canvas {
+    opacity:0;pointer-events:none;
+    mask-image:radial-gradient(circle clamp(78px,9vw,170px) at var(--x,50%) var(--y,50%),
+      #000 0 52%, transparent 100%);
+  }
+  .print canvas.revealed {opacity:1}
+  @media(prefers-reduced-motion:no-preference) {
+    h1 span {animation:caret 1.05s step-end 3}
+    @keyframes caret {50%{opacity:0}}
+    .print canvas {transition:opacity .22s ease-out}
+  }
+  @media(min-aspect-ratio:2/1) {
+    .print {right:0}
+    .bio {margin-left:max(0px,calc(50vw - 90svh - var(--pad)))}
+  }
+  @media(max-aspect-ratio:6/5) {
+    .studio {align-items:start;padding-top:max(100px,14svh)}
+    .bio {margin:0}
+    .print {width:min(60svh,calc(125vw - 400px))}
+    h1 {font-size:min(16.6vw,13svh)}
+    .location {font-size:15px}
+  }
+  @media(max-aspect-ratio:1/1), (max-width:600px) and (aspect-ratio < 6/5) {
+    .studio {padding-top:max(78px,11svh);min-height:550px}
+    .bio {margin-inline:auto}
+    .location,.bio :global(.booking-action) {display:flex;justify-content:center}
+    .bio :global(.booking-action) {margin-top:clamp(15px,2.4svh,28px)}
+    .bio :global(.booking-button) {padding:.8em 1.1em;font-size:16px}
+    h1 {font-size:min(21.6vw,11.8svh);margin:0 0 .26em -.04em;text-align:center}
+    .print {width:min(108vw,50svh);right:min(0px,calc(50vw - 25svh))}
+    .location {font-size:clamp(14px,1.9svh,22px)}
+  }
+  @media(min-aspect-ratio:3/5) and (max-aspect-ratio:1/1) and (min-height:750px) {
+    .print {width:min(54svh,calc(63svh - 100px))}
+  }
+  @media(max-height:700px) and (max-aspect-ratio:1/1), (max-width:600px) and (1 < aspect-ratio < 6/5) {
+    .studio {padding-top:76px}
+    h1 {font-size:10.4svh;margin-bottom:.2em}
+    .print {width:47svh}
+  }
+  @media(max-height:570px) and (min-aspect-ratio:6/5) {
+    .studio {min-height:340px}
+    .bio {margin-bottom:45px}
+    .location {font-size:14px}
+    .bio :global(.booking-action) {margin-top:14px}
+    .bio :global(.booking-button) {font-size:14px;padding:.65em 1em}
+    h1 {font-size:19svh}
+    .print {width:80svh}
+  }
+</style>

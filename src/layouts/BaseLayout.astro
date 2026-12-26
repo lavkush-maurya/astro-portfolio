@@ -2,7 +2,7 @@
 import Analytics from '@vercel/analytics/astro';
 import SpotifyNowPlaying from '../components/SpotifyNowPlaying.astro';
 import { spotifyEnabled } from '../config/features';
-import PageScrollbar from '../components/PageScrollbar.astro';
+import '../styles/base.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Seo from '../components/Seo.astro';
@@ -19,16 +19,13 @@ const { title, description = pageDescriptions[Astro.url.pathname.replace(/\/$/, 
 <html lang="en-IN">
   <head>
     <meta charset="utf-8" />
-    <link rel="preload" href="/assets/fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/assets/fonts/BricolageGrotesque-normal-300-800-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/DMSans-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/assets/nav-bat.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <Seo title={`${title} | Lavkush Maurya`} description={description} image={image} noindex={noindex} article={article} />
-    <link rel="icon" href="/assets/wing16.svg" />
+    <link rel="icon" href="/assets/monogram.svg" />
     <link rel="alternate" type="application/rss+xml" title="Lavkush's blog" href="/rss.xml" />
-    <meta name="theme-color" content="#101212" />
-    <link rel="stylesheet" href="/assets/fonts/fonts.css" />
-    <link rel="stylesheet" href="/assets/night.css" />
+    <meta name="theme-color" content="#f6f5f0" />
     <slot name="head" />
   <Analytics /></head>
   <body id="top" class="inner-page">
@@ -36,6 +33,6 @@ const { title, description = pageDescriptions[Astro.url.pathname.replace(/\/$/, 
     <SiteHeader />
     <main id="main" class="page-content"><slot /></main>
     {Astro.props.showFooter !== false && <SiteFooter />}
-    <PageScrollbar />
+
   </body>
 </html>

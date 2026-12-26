@@ -1,0 +1,142 @@
+<button type="button" class="ignition" aria-label="Hold to rev the engine" aria-pressed="false" hidden>
+  <svg viewBox="0 0 176 129" aria-hidden="true">
+    <g fill="none" stroke="currentColor">
+      {Array.from({length:49},(_,i) =>
+        <path class="tick" d={i%6===0 ? 'M88 3v17' : 'M88 3v10'} transform={`rotate(${-117 + i*4.875} 88 88)`} stroke-width={i%6===0?3:2}/>)}
+    </g>
+    <g class="needle" fill="currentColor">
+      <path d="M84 88 88 25 92 88 89 103H87Z"/>
+      <circle cx="88" cy="88" r="7"/>
+    </g>
+    <text x="88" y="122" fill="currentColor" text-anchor="middle">RPM</text>
+  </svg>
+  <span>Hold to rev</span>
+</button>
+<script>
+  import { trackMotion } from '../lib/track-motion';
+  const rev = document.querySelector<HTMLButtonElement>('.ignition')!;
+  const poster = document.querySelector<HTMLElement>('.poster')!;
+  const move = trackMotion(poster);
+  const ticks = rev.querySelectorAll('.tick');
+  const needle = rev.querySelector<SVGGElement>('.needle')!;
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)');
+  let rpm = 0;
+  let target = 0;
+  let glide = .18;
+  let frame = 0;
+  let lastPaint = 0;
+  let lastTick = -1;
+  let visible = true;
+
+  function paint(value: number) {
+    needle.style.transform = `rotate(${-105 + value * 219}deg)`;
+    const tickIndex = Math.floor(3 + value * 45);
+    if (tickIndex === lastTick) return;
+    ticks.forEach((tick, i) => tick.classList.toggle('lit', i <= tickIndex));
+    lastTick = tickIndex;
+  }
+
+  function follow(time: number) {
+    // Match Web Audio's setTargetAtTime curve independently of frame rate.
+    const elapsed = Math.max(0, time - lastPaint) / 1000;
+    lastPaint = time;
+    rpm = target + (rpm - target) * Math.exp(-elapsed / glide);
+    if (Math.abs(target - rpm) < .004) rpm = target;
+    paint(rpm);
+    move(rpm, elapsed);
+    // A held throttle keeps the track moving even at steady RPM.
+    frame = rpm || target ? requestAnimationFrame(follow) : 0;
+  }
+
+  function refresh() {
+    if (!visible || reduce.matches) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      move(0, 0);
+      rpm = reduce.matches ? Number(pressed) : target;
+      if (visible) paint(rpm);
+    } else if (!frame && (rpm || target)) {
+      lastPaint = performance.now();
+      frame = requestAnimationFrame(follow);
+    }
+  }
+  rev.addEventListener('rpm-target', event => {
+    const signal = (event as CustomEvent<{throttle: number; glide: number}>).detail;
+    target = signal.throttle;
+    glide = signal.glide;
+    refresh();
+  });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    paint(rpm);
+    refresh();
+  }).observe(poster);
+  reduce.addEventListener('change', refresh);
+
+  // Manual throttle feeds the audio mixer, which combines it with scroll speed.
+  let level = 0;
+  let pressed = false;
+  let animation = 0;
+  let previous = 0;
+  let timeout = 0;
+  function draw(time:number) {
+    const dt = Math.min(.055, (time - previous) / 1000);
+    previous = time;
+    level = reduce.matches ? Number(pressed) : Math.min(1,Math.max(0,level + dt * (pressed ? .84 : -1.5)));
+    window.dispatchEvent(new CustomEvent('engine-level',{detail:level}));
+    animation = level === Number(pressed) ? 0 : requestAnimationFrame(draw);
+  }
+  function engage(value:boolean) {
+    if (pressed === value) return;
+    pressed = value;
+    rev.setAttribute('aria-pressed',String(value));
+    clearTimeout(timeout);
+    if (value) timeout = window.setTimeout(() => engage(false),4000);
+    if (!animation) {
+      previous = performance.now();
+      animation = requestAnimationFrame(draw);
+    }
+  }
+  rev.hidden = false;
+  rev.addEventListener('pointerdown',event => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    rev.setPointerCapture(event.pointerId);
+    engage(true);
+  });
+  rev.addEventListener('lostpointercapture',()=>engage(false));
+  rev.addEventListener('keydown',event => {
+    if (!['Enter',' '].includes(event.key)) return;
+    event.preventDefault();
+    if (!event.repeat) engage(true);
+  });
+  rev.addEventListener('keyup',event => {
+    if (['Enter',' '].includes(event.key)) engage(false);
+  });
+  rev.addEventListener('click',event => {
+    if (event.detail === 0 && !pressed) {
+      engage(true);
+      window.setTimeout(() => engage(false),1300);
+    }
+  });
+  rev.addEventListener('blur',()=>engage(false));
+  window.addEventListener('blur',()=>engage(false));
+</script>
+<style>
+  .ignition {
+    display:flex;align-items:center;flex-direction:row-reverse;gap:18px;color:white;
+    touch-action:none;user-select:none;-webkit-touch-callout:none;
+  }
+  svg {width:clamp(84px,7.4vw,134px);overflow:visible}
+  .tick {opacity:.7}
+  .tick:nth-last-child(-n+9) {stroke:#ff5937;opacity:1}
+  .tick.lit {opacity:1;stroke:white}
+  .needle {fill:#ff512d;transform-origin:88px 88px;transform:rotate(-105deg)}
+  text {font:600 17px var(--mono);letter-spacing:.05em}
+  span {font:550 clamp(16px,1.18vw,23px) var(--display);transition:color .2s}
+  .ignition:is(:hover,[aria-pressed=true]) span {color:#ff7651}
+  @media(max-width:760px),(max-height:550px) {
+    .ignition {flex-direction:column;gap:6px}
+    svg {width:75px}
+    span {font-size:14px}
+  }
+</style>

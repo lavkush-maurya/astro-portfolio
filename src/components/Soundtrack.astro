@@ -1,0 +1,28 @@
+---
+const peaks = [3, 6, 4, 9, 6, 12, 5, 8, 4, 2, 5, 9, 6, 10, 4, 7, 3, 5, 2];
+---
+<button type="button" class="soundtrack" data-soundtrack hidden
+  aria-label="Play motorcycle ambience and effects" title="Play motorcycle ambience and effects">
+  <svg class="transport" width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+    <circle cx="16" cy="16" r="15.25" fill="none" stroke="currentColor"/>
+    <path class="play" d="M13 10.5 22 16l-9 5.5Z"/>
+    <path class="pause" d="M11.5 11h3.25v10H11.5zm5.75 0h3.25v10h-3.25z"/>
+  </svg>
+  <svg width="76" height="28" viewBox="0 0 76 28" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    {peaks.map((height,i) => <path style={`--delay:${-i * 0.13}s`} d={`M${2+i*4} ${14-height}v${2*height}`} />)}
+  </svg>
+  <slot />
+</button>
+<style>
+  .soundtrack {display:flex;gap:12px;align-items:center;min-height:44px}
+  .soundtrack svg {flex:none}
+  .pause,.playing .play {display:none}
+  .playing .pause {display:inline}
+  .transport {border-radius:50%;transition:background .22s, color .22s}
+  .soundtrack:is(:hover,:focus-visible) .transport {color:var(--ink);background:var(--paper)}
+  .soundtrack svg+svg path {transform-origin:center;transform:scaleY(.72)}
+  .playing svg+svg path {animation:pulse .5s ease-in-out var(--delay) alternate infinite}
+  .playing svg+svg path:nth-child(3n){animation-duration:.32s}
+  @keyframes pulse {from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+  @media print {.soundtrack{display:none}}
+</style>

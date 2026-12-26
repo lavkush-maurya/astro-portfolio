@@ -10,7 +10,7 @@ The widget is disabled in [feature configuration](src/config/features.ts). Its c
 
 ## Page views
 
-[The Prisma schema](prisma/schema.prisma) preserves the existing MySQL table. Prisma 6 generates its client during install/build with local and Vercel-compatible engines. No database migration or reset is performed. Set `DATABASE_URL` to enable counters; missing configuration reports unavailable, not fabricated values.
+[The Prisma schema](prisma/schema.prisma) preserves the existing MySQL table. Prisma 6 generates its client during install/build with local and Vercel-compatible engines. No database migration or reset is performed. Configure [Redis or MySQL](docs/view-counter.md) for persistent counts. With no credentials, the dev server counts local requests in memory and production reports the counter as unavailable.
 
 - `GET /api/views` reads aggregate views.
 - `GET /api/views/:slug` reads a page count.

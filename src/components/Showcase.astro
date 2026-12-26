@@ -1,0 +1,189 @@
+---
+import Arrow from './Arrow.astro';
+const projects: [url: string, image: string, name: string, description: string, concept?: boolean][] = [
+  ["https://filmfolk.com/", "/assets/cases/01-filmfolk.webp", "FilmFolk", "High interaction / Complex CMS"],
+  ["https://heymarvin.com/", "/assets/cases/02-marvin.webp", "Hey Marvin", "Custom GSAP / SSR / React / HubSpot"],
+  ["https://elitmind.com/", "/assets/cases/03-elitmind.webp", "Elitmind", "Lottie / Cookiebot CMP / Custom JS"],
+  ["https://south32hermosa.com/en_us", "/assets/cases/04-south32.webp", "South32 Hermosa", "Complex CMS / Custom JS"],
+  ["https://movedetroit.com/", "/assets/cases/05-movedetroit.webp", "MoveDetroit", "Lottie / High interaction"],
+  ["https://actorstheatre.org/", "/assets/cases/06-actors.webp", "Actors Theatre", "API fetching / Complex CMS"],
+  ["https://hasi.com/", "/assets/cases/07-hasi.webp", "Hasi", "Complex CMS / Custom JS"],
+  ["https://faulconer.webflow.io/", "/assets/cases/08-faulconer.webp", "Faulconer", "Complex CMS / Custom JS · Staging"],
+  ["https://riadata.webflow.io/", "/assets/cases/09-riadata.webp", "Ria Data", "High interaction / Layout changes · Staging", true],
+  ["https://design-interface.webflow.io/", "/assets/cases/10-interface.webp", "Webflow Interface", "Custom JS / Low interaction"],
+  ["https://ushsr.webflow.io/", "/assets/cases/11-ushsr.webp", "US HSR", "News share / Custom JS · Staging"],
+  ["https://aagc.in/", "/assets/cases/12-aagc.webp", "AAGC", "Layout changes / Template", true],
+  ["https://autoki-old.webflow.io/", "/assets/cases/13-autoki.webp", "AutoKi", "Client-First build · Staging"],
+  ["https://powerupoklahoma.org/", "/assets/cases/14-oklahoma.webp", "Power Up Oklahoma", "Custom JS / Client-First"],
+  ["https://powerupiowa.com/", "/assets/cases/15-iowa.webp", "Power Up Iowa", "Client-First build"],
+  ["https://powerupnebraska.webflow.io/", "/assets/cases/16-nebraska.webp", "Power Up Nebraska", "Client-First build · Staging"],
+];
+---
+<section id="work" class="work section" aria-labelledby="showcase-title">
+  <div class="heading">
+    <h2 id="showcase-title">Selected work<span>.</span></h2>
+    <div class="views" role="group" aria-label="Project layout" hidden>
+      <button type="button" aria-controls="project-gallery" aria-pressed="false" title="Index view"><svg viewBox="0 0 20 20" width="18" height="18" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M0 4h20M0 10h20M0 16h20"/></svg> Index</button>
+      <button type="button" aria-controls="project-gallery" aria-pressed="true" title="Grid view"><svg viewBox="0 0 18 18" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M0 0h7v7H0zm11 0h7v7h-7zM0 11h7v7H0zm11 0h7v7h-7z"/></svg> Grid</button>
+    </div>
+  </div>
+  <div class="catalog">
+    <div class="monitor" hidden>
+      <a href={projects[0][0]} class="live" target="_blank" rel="noopener">
+        <div class="photo"><img src={projects[0][1]} width="1600" height="1000" alt="" loading="lazy" /></div>
+        <span aria-live="polite" aria-atomic="true">Visit <b>{projects[0][2]}</b> <Arrow /><small class="concept" hidden>Concept mockup</small></span>
+      </a>
+      <div class="steps">
+        <button type="button" aria-label="Previous project"><Arrow direction="left" size={22}/></button>
+        <button type="button" aria-label="Next project"><Arrow direction="right" size={22}/></button>
+      </div>
+    </div>
+    <div class="features" id="project-gallery">
+      {projects.map(([url,image,name,description,concept],i) =>
+        <a class="feature" href={url} target="_blank" rel="noopener">
+          <div class="cover"><img src={image} alt="" width="1600" height="1000" loading="lazy" decoding="async"/></div>
+          <div class="caption"><small class="mono">{String(i+1).padStart(2,'0')}</small><h3>{name}</h3><p>{description}{concept && <small class="concept">Concept mockup</small>}</p><Arrow size={26}/></div>
+        </a>)}
+    </div>
+  </div>
+  <div id="gallery-footer" hidden>
+    <span id="project-count" aria-live="polite" aria-atomic="true" class="mono"></span>
+    <progress id="project-progress" max={projects.length} value="3" aria-label="Projects displayed"></progress>
+    <button id="load-projects" type="button" aria-controls="project-gallery">Load more projects <Arrow direction="down"/></button>
+  </div>
+</section>
+<script>
+  const work = document.querySelector<HTMLElement>('#work')!;
+  const items = [...work.querySelectorAll<HTMLAnchorElement>('.feature')];
+  const monitor = work.querySelector<HTMLElement>('.monitor')!;
+  const live = monitor.querySelector('a')!;
+  const photo = live.querySelector('img')!;
+  const label = live.querySelector('b')!;
+  const concept = live.querySelector<HTMLElement>('.concept')!;
+  const views = work.querySelector<HTMLElement>('.views')!;
+  const buttons = views.querySelectorAll('button');
+  const more = work.querySelector<HTMLButtonElement>('#load-projects')!;
+  const status = work.querySelector<HTMLElement>('#project-count')!;
+  const progress = work.querySelector<HTMLProgressElement>('progress')!;
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  let current = 0;
+  let shown = 3;
+  let indexed = false;
+  function report() {
+    progress.value = indexed ? current+1 : shown;
+    status.textContent = (indexed ? current+1 : shown) + ' / ' + items.length;
+  }
+  function preview(index:number) {
+    if (!indexed || current === index) return;
+    current = index;
+    const item = items[current];
+    items.forEach(card => card.classList.toggle('active', card === item));
+    live.href = item.href;
+    concept.hidden = !item.querySelector('.concept');
+    photo.src = item.querySelector('img')!.src;
+    label.textContent = item.querySelector('h3')!.textContent;
+    if (!reduced.matches) {
+      photo.getAnimations().forEach(animation => animation.cancel());
+      photo.animate([{clipPath:'inset(0 90% 0 0)',transform:'scale(1.08)'},{clipPath:'inset(0)',transform:'scale(1)'}],
+        {duration:360,easing:'cubic-bezier(.17,.75,.35,1)'});
+    }
+    report();
+  }
+  function render(indexMode:boolean) {
+    indexed = indexMode;
+    work.classList.toggle('indexed',indexed);
+    buttons.forEach((b,i) => b.setAttribute('aria-pressed',String(indexed === (i===0))));
+    monitor.hidden = !indexed;
+    more.hidden = indexed || shown === items.length;
+    items.forEach((card,i) => {
+      card.hidden = !indexed && i >= shown;
+      card.classList.toggle('active',indexed && i===current);
+    });
+    report();
+  }
+  items.forEach((card,i) => {
+    card.addEventListener('pointerenter', event => { if(event.pointerType === 'mouse') preview(i); });
+    card.addEventListener('focus',() => preview(i));
+    card.addEventListener('keydown',event => {
+      if (!indexed || !['ArrowDown','ArrowUp'].includes(event.key)) return;
+      event.preventDefault();
+      items[(i + (event.key === 'ArrowDown'?1:-1) + items.length) % items.length].focus();
+    });
+  });
+  buttons.forEach((button,i) => button.addEventListener('click',() => {
+    if(i===1) shown = Math.max(shown,Math.min(items.length,3*Math.ceil((current+1)/3)));
+    render(i===0);
+  }));
+  monitor.querySelectorAll('button').forEach((button,i) => button.addEventListener('click',() => {
+    preview((current + (i?1:-1) + items.length) % items.length);
+  }));
+  more.addEventListener('click',() => {
+    const first = items[shown];
+    shown = Math.min(items.length,shown + 3);
+    render(false);
+    first.focus({preventScroll:true});
+    first.scrollIntoView({block:'start'});
+  });
+  views.hidden = false;
+  work.querySelector<HTMLElement>('#gallery-footer')!.hidden = false;
+  render(matchMedia('(min-width: 901px)').matches);
+</script>
+<style>
+  .heading,.views,.views button,#gallery-footer,.steps,.steps button,.live span{display:flex;align-items:center}
+  .heading {justify-content:space-between;flex-wrap:wrap;gap:20px;margin-bottom:clamp(26px,4vw,72px)}
+  .views {gap:24px}
+  .views button {gap:9px;font:550 16px var(--display);color:var(--muted);min-height:44px}
+  .views button:is(:hover,[aria-pressed=true]) {color:var(--signal)}
+  .features {display:grid;gap:52px 2vw;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .feature {scroll-margin-top:20px}
+  .caption {display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:8px 18px;margin-top:20px}
+  .caption :global(svg){grid-area:1/3;align-self:center}
+  .caption h3{font:600 clamp(23px,2.15vw,44px)/1 var(--display);letter-spacing:-.022em}
+  .caption p {grid-column:2;font-size:clamp(14px,1.12vw,21px);color:var(--muted)}
+  .concept {display:block;font:550 13px/1.5 var(--display);color:var(--signal)}
+  .caption .concept {margin-top:4px}
+  .live .concept {margin-left:.6em}
+  .cover,.photo {overflow:hidden;background:var(--surface)}
+  img {width:100%;height:auto;aspect-ratio:8/5;object-fit:contain;display:block;transition:transform .55s}
+  .feature:hover img,.live:hover img{transform:scale(1.024)}
+  .feature:hover,.live:hover {color:var(--signal)}
+  .indexed .catalog {display:grid;grid-template-columns:1.1fr 1fr;align-items:start;gap:5vw}
+  .monitor {position:sticky;top:calc(68px + 3vw)}
+  .live {display:block}
+  .live span {min-height:46px;padding-right:110px;flex-wrap:wrap;gap:.3em;font:540 clamp(17px,1.4vw,24px) var(--display);margin-top:18px}
+  .live:focus-visible .photo {outline:3px solid var(--signal);outline-offset:4px}
+  .photo {max-width:89.6svh;margin-inline:auto}
+  .steps {position:absolute;bottom:0;right:0;gap:10px}
+  .steps button {width:46px;height:46px;justify-content:center;border:1px solid var(--line);border-radius:50%}
+  .steps button:hover {background:var(--ink);color:white}
+  .indexed .features {display:block}
+  .indexed .feature {display:block;border-top:1px solid var(--line)}
+  .indexed .caption {padding:clamp(20px,1.9vw,42px) 0;margin:0}
+  .indexed .cover {display:none}
+  .indexed .caption h3 {font-size:clamp(26px,2.7vw,58px)}
+  .indexed :is(.active,.feature:hover) {color:var(--signal)}
+  .indexed small{align-self:center}
+  .indexed .active small{font-weight:bold}
+  #gallery-footer {margin-top:42px;gap:3vw}
+  #project-progress {height:2px;flex:1;min-width:0;border:0;accent-color:var(--red);background:var(--line)}
+  progress::-webkit-progress-bar {background:var(--line)}
+  progress::-webkit-progress-value {background:var(--red)}
+  progress::-moz-progress-bar {background:var(--red)}
+  .indexed #gallery-footer {display:none}
+  @media(max-width:900px){
+    .features{grid-template-columns:repeat(2,minmax(0,1fr));gap:38px 4vw}
+    .indexed .catalog{display:block}
+    .monitor{position:relative;top:0;margin-bottom:24px}
+    .caption{gap:7px 12px}
+  }
+  @media(max-width:650px){
+    .features{grid-template-columns:1fr}
+    .heading{gap:10px}
+    .heading h2{font-size:clamp(40px,10.5vw,58px)}
+    .caption h3 {font-size:28px}
+    .caption {margin-top:14px}
+    .views {gap:18px}
+    #load-projects{gap:10px;padding:12px;font-size:14px}
+    .steps button{height:42px;width:42px}
+  }
+</style>

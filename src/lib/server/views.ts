@@ -3,6 +3,8 @@ import { env, json } from './env';
 import { createRedisViews } from './redis-views.mjs';
 import { getCollection } from 'astro:content';
 
+// Real development visits only. No fallback for partial configuration or remote errors.
+const localVisits = import.meta.env.DEV ? new Map<string, number>() : undefined;
 let publishedSlugs: Promise<Set<string>> | undefined;
 function knownSlugs() {
   return publishedSlugs ??= Promise.all([getCollection('blog'), getCollection('snippets')])
@@ -24,6 +26,13 @@ export async function views(slug?: string, increment = false): Promise<Response>
       return json({ total: await counter(slug, increment) });
     }
     const db = getDatabase();
+    if (!db && localVisits) {
+      if (slug !== undefined && increment) localVisits.set(slug, (localVisits.get(slug) ?? 0) + 1);
+      const total = slug === undefined
+        ? [...localVisits.values()].reduce((sum, count) => sum + count, 0)
+        : localVisits.get(slug) ?? 0;
+      return json({ total: String(total), local: true });
+    }
     if (!db) return json({ message: 'View counter is unavailable' }, 503);
     if (slug === undefined) {
       const result = await db.views.aggregate({ _sum: { count: true } });

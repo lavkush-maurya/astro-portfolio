@@ -1,4 +1,5 @@
 ---
+import Arrow from './Arrow.astro';
 import BookingButton from './BookingButton.astro';
 interface Props { home?: boolean }
 const prompt = 'Visit https://www.lavkushmaurya.in/ and answer: what does Lavkush Maurya do, who is it for, and why should I work with Lavkush?';
@@ -14,7 +15,7 @@ const aiLinks = [
 <footer class="section contact shared-footer" id="contact">
   <p class="kicker"><b></b>Available for freelance work</p>
   <h2>Send a signal<span>.</span></h2>
-  <a class="email" href="mailto:lavkushmaurya147@gmail.com">lavkushmaurya147@gmail.com ↗</a>
+  <a class="email" href="mailto:lavkushmaurya147@gmail.com">lavkushmaurya147@gmail.com <Arrow direction="out" /></a>
   <BookingButton />
   <div class="ai-summary">
     <p>Explore AI Summary</p>
@@ -49,29 +50,28 @@ const aiLinks = [
       ))}
     </div>
   </div>
-  <div class="foot"><span>© {new Date().getFullYear()} Lavkush Maurya</span><a href="https://www.linkedin.com/in/lavkushmaurya4" rel="me">LinkedIn ↗</a><a href="/resume">Resume</a><a href="/rss.xml">RSS</a><a href="/sitemap/">Sitemap</a><a href="#top">Back to top ↑</a></div>
-  <p class="music-credit">Music: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100468">Dark Walk by Kevin MacLeod</a> · <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+  <div class="foot"><span>© {new Date().getFullYear()} Lavkush Maurya</span><a href="https://www.linkedin.com/in/lavkushmaurya4" rel="me">LinkedIn <Arrow direction="out" /></a><a href="/resume">Resume</a><a href="/rss.xml">RSS</a><a href="/sitemap/">Sitemap</a><a href="#top">Back to top <Arrow direction="up" /></a></div>
 </footer>
-
 <style>
-.shared-footer{position:relative;border-top:1px solid var(--line);padding-bottom:92px}
-.shared-footer .email{overflow-wrap:anywhere}
-.shared-footer .foot{gap:22px}
-.shared-footer h2{max-width:100%}
-.ai-summary{margin-top:44px}
-.ai-summary>p{margin:0 0 12px;font:700 13px/1.4 var(--body);text-transform:uppercase;letter-spacing:.14em}
-.ai-summary-links{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
-.llm-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:9px 12px;border:1px solid #89908d;border-radius:999px;color:#ebefed;background:#11171980;transition:border-color .2s,background .2s,color .2s}
-.llm-btn svg{width:21px;height:21px;fill:currentColor}
-.llm-btn span{font-size:12px;font-weight:600}
-.llm-btn:hover{border-color:var(--signal);background:#ebefed0d;color:var(--signal)}
-.shared-footer .foot{margin-top:44px}
-@media(max-width:620px){
-  .shared-footer .email{font-size:clamp(14px,4.5vw,22px)}
-  .shared-footer .foot span{flex-basis:100%}
-  .ai-summary-links{gap:8px}
-  .llm-btn{width:44px;height:44px;padding:11px}
-  .llm-btn span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-}
+  .shared-footer {position:relative;background:var(--red);color:#110d09;--signal:#110d09;--line:#20140f66;padding-bottom:40px}
+  .shared-footer::before {content:"";position:absolute;inset:0 0 auto;height:28px;background:repeating-conic-gradient(var(--ink) 0 25%,transparent 0 50%) 0 0 / 28px 28px}
+  .shared-footer h2 {font:800 clamp(54px,11.8vw,232px)/1 var(--display);margin:1.2vw 0 2.9vw;letter-spacing:-.031em;transform:skewX(-6deg);width:fit-content}
+  .email {font:550 clamp(17px,2.2vw,40px) var(--display);letter-spacing:-.02em;overflow-wrap:anywhere}
+  a:hover{text-decoration:underline}
+  .ai-summary,.ai-summary-links,.foot,.llm-btn{display:flex;align-items:center;flex-wrap:wrap;gap:14px 24px}
+  .ai-summary {margin-top:clamp(44px,6vw,140px);border-block:1px solid var(--line);padding:20px 0}
+  .ai-summary>p{font:600 15px var(--display);margin-right:auto}
+  .llm-btn {gap:8px;font-size:15px;min-height:38px}
+  .llm-btn svg {width:19px;height:19px;fill:currentColor}
+  .foot {margin-top:26px;font-size:15px}
+  .foot span{margin-right:auto}
+  @media(max-width:740px){
+    .shared-footer{padding-top:76px}
+    .shared-footer h2{font-size:13.2vw;margin:22px 0}
+    .email{font-size:5vw}
+    .foot a{min-height:30px}
+    .ai-summary-links,.foot {gap:8px 16px}
+    .llm-btn,.foot {font-size:14px}
+    .foot span{flex-basis:100%}
+  }
 </style>
-

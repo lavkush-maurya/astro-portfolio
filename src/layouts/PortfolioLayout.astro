@@ -2,49 +2,42 @@
 import Analytics from '@vercel/analytics/astro';
 import SpotifyNowPlaying from '../components/SpotifyNowPlaying.astro';
 import { spotifyEnabled } from '../config/features';
-import PageScrollbar from '../components/PageScrollbar.astro';
+import '../styles/base.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import JournalSection from '../components/JournalSection.astro';
 import Seo from '../components/Seo.astro';
-import { getProfileStats } from '../lib/profile-stats';
+import Start from '../components/Start.astro';
+import Showcase from '../components/Showcase.astro';
+import Dossier from '../components/Dossier.astro';
+import '../styles/home.css';
 interface Props { html: string; home?: boolean; }
 const { html, home = false } = Astro.props;
 const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1] || 'Lavkush Maurya';
 const description = html.match(/name="description" content="([^"]*)"/)?.[1] || '';
 const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(match => match[1]);
-let body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/)?.[1] || '';
-body = body.replace(/(?:\.\.\/)*assets\//g, '/assets/');
-let main = (body.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1] || '').replace(/<footer[\s\S]*?<\/footer>/, '');
-main = main.replace('class="wing-sequence"', 'class="wing-sequence enhanced"');
-if (home) {
-  const stats = getProfileStats();
-  main = main.replace('<dt>4+</dt>', `<dt data-profile-stat="years">${stats.years}+</dt>`)
-    .replace('<dt>18+</dt>', `<dt data-profile-stat="sites">${stats.sites}+</dt>`);
-}
-// Audio is loaded by the shared header on every page.
-const scripts = [...body.matchAll(/<script[\s\S]*?<\/script>/g)].map(match => match[0]).filter(script => !script.includes('/assets/js/effects.js')).join('');
+const main = (html.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1] || '').replace(/(?:\.\.\/)*assets\//g,'/assets/');
 ---
 <!doctype html>
 <html lang="en-IN"><head>
   <meta charset="utf-8" />
-  <link rel="preload" href="/assets/fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="/assets/fonts/BricolageGrotesque-normal-300-800-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/fonts/DMSans-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
   <Seo title={title} description={description} identity={false} />
-  <meta name="theme-color" content="#101212" /><link rel="icon" href="/assets/wing16.svg" />
+  <meta name="theme-color" content="#f6f5f0" /><link rel="icon" href="/assets/monogram.svg" />
   <link rel="alternate" type="application/rss+xml" title="Lavkush's blog" href="/rss.xml" />
-  <link rel="stylesheet" href="/assets/fonts/fonts.css" /><link rel="stylesheet" href="/assets/night.css" />
-  {home ? <><link rel="stylesheet" href="/assets/gallery.css" /><link rel="stylesheet" href="/assets/wing-scroll.css" /><link rel="stylesheet" href="/assets/controls17.css" /><link rel="preload" as="image" media="(max-width:760px)" href="/assets/gotham-mobile.webp" /><link rel="preload" as="image" media="(min-width:760.01px)" href="/assets/gotham.webp" /></> : <link rel="stylesheet" href="/assets/service.css" />}
-  <link rel="stylesheet" href="/assets/nav-bat.css" />
+  {home && <link rel="preload" href="/assets/lavkush-studio.webp" as="image" fetchpriority="high" />}
   {schemas.map(schema => <script is:inline type="application/ld+json" set:html={schema} />)}
 <Analytics /></head><body id="top" class:list={{ 'portfolio-home': home }}>
   {spotifyEnabled && <SpotifyNowPlaying />}
   <SiteHeader home={home} />
-  <div class:list={{ 'service-page': !home }}><main id="main"><Fragment set:html={main} />{home && <JournalSection />}</main></div>
+  <div class:list={{ 'service-page': !home }}><main id="main">
+    {home ? <><Start /><Showcase /><Dossier /><JournalSection /></> : <Fragment set:html={main} />}
+  </main></div>
   <SiteFooter home={home} />
-  <Fragment set:html={scripts} />
-  <PageScrollbar />
+  <script is:inline type="module" src="/assets/js/enquiries.js"></script>
+
   <script>
     import { getProfileStats } from '../lib/profile-stats';
     // Refresh static HTML without needing another deployment after a rollover.

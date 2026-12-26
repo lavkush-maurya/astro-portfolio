@@ -1,5 +1,7 @@
 # Free view counter setup
 
+When no storage credentials are set, `npm run dev` uses in-memory counts labeled “local views”. Restarting the server or reloading the module clears them. Only visits to published pages count. Reloads in a tab still count once per session. Production and configured providers never fall back to this store.
+
 The counter supports an Upstash Redis **Free** database through server-only REST calls. The existing MySQL/Prisma adapter remains available when Redis credentials are absent. No paid plan is required; stay on Free and do not enable automatic upgrades. Free-tier quotas and provider availability still apply: https://upstash.com/pricing/redis.
 
 1. Create a Free Redis database in https://console.upstash.com/.

@@ -1,91 +1,107 @@
 ---
-import NavBat from './NavBat.astro';
+import Arrow from './Arrow.astro';
+import Soundtrack from './Soundtrack.astro';
 interface Props { home?: boolean }
 const { home = false } = Astro.props;
-const links = [['Work', '/#work'], ['Blog', '/blog'], ['Snippets', '/snippets'], ['About', '/about'], ['Contact', '/contact']];
+const nav = [['Work','/#work'],['About','/about'],['Blog','/blog'],['Snippets','/snippets'],['Contact','/contact']];
+const here = Astro.url.pathname.replace(/\/$/,'');
 ---
-<header class="mast shared-mast">
-  <a class="brand bat-brand" href="/" aria-label="Lavkush Maurya, home">
-    <NavBat />
-    <span class="brand-reveal" aria-hidden="true"><strong>Lavkush Maurya</strong><small>Developer. After dark.</small></span>
-  </a>
-  <nav aria-label="Primary">{links.map(([name, href]) => <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{name}</a>)}</nav>
-  <div class="tools">
-    <button type="button" id="sound" aria-label="Enable sound" aria-pressed="false" title="Enable sound"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-sound-label>Sound off</span></button>
-    <button id="index-open" type="button" aria-haspopup="dialog" aria-controls="index" aria-expanded="false" aria-label="Open navigation menu"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 11h20M6 21h20"/></svg></button>
-  </div>
+<a href="#main" class="skip">Skip to content</a>
+<header class:list={['shared-mast',{home}]}>
+  <a href="/" class="brand" aria-label="Lavkush Maurya, home"><img src="/assets/monogram.svg" width="104" height="38" alt=""/></a>
+  <nav aria-label="Primary">
+    {nav.map(([title,path]) => <a href={path} aria-current={path===here?'page':undefined}>{title}</a>)}
+  </nav>
+  <button id="index-open" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-haspopup="dialog" aria-controls="index">Menu
+    <svg viewBox="0 0 28 16" width="26" height="16" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M0 4h28"/><path d="M0 12h28"/></svg>
+  </button>
 </header>
-<dialog id="index" data-shared-menu data-home={String(home)} aria-label="Portfolio navigation">
-  <div class="dialog-top"><span>Explore the portfolio</span><button id="index-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-  <div class="menu-emblem" aria-hidden="true">
-    <div class="menu-bat-stage"><NavBat variant="menu" /></div>
-    <div class="menu-bat-caption"><strong data-bat-title>Choose a destination.</strong><span data-bat-description>Follow your curiosity. I’ll lead the way.</span></div>
+<dialog id="index" aria-label="Portfolio navigation">
+  <header><a class="brand" href="/" aria-label="Lavkush Maurya, home"><img src="/assets/monogram.svg" width="104" height="38" alt=""/></a>
+    <button id="index-close" type="button" autofocus>Close <svg width="26" height="26" viewBox="0 0 26 26" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 4 18 18M4 22 22 4"/></svg></button>
+  </header>
+  <nav aria-label="Portfolio navigation">
+    {[...nav, ['Resume','/resume']].map(([title,path],i) =>
+      <a style={`--i:${i}`} href={path}><small aria-hidden="true">0{i+1}</small>{title}<Arrow /></a>)}
+  </nav>
+  <div class="more">
+    <a href="/projects">Projects</a><a href="/#services">Services</a><a href="/#experience">Experience</a><a href="/#faq">FAQ</a>
   </div>
-  <nav aria-label="Portfolio navigation">{links.map(([name, href]) => <a href={href}>{name}</a>)}<a href="/resume">Resume</a></nav>
+  <div class="track">
+    <Soundtrack>{home ? 'Sound effects' : 'Motorcycle ambience'}</Soundtrack>
+    {home && <button type="button" data-ride-mode hidden>Ride mode</button>}
+  </div>
 </dialog>
 <script is:inline type="module" src="/assets/js/effects.js"></script>
-<script is:inline type="module" src="/assets/js/nav-bat.js"></script>
 <script>
-  const mast = document.querySelector<HTMLElement>('.shared-mast');
-  let lastY = window.scrollY;
-  let travel = 0;
-  let scheduled = false;
-  const updateMast = () => {
-    const y = Math.max(0, window.scrollY);
-    const delta = y - lastY;
-    travel = Math.sign(delta) === Math.sign(travel) ? travel + delta : delta;
-    mast?.classList.toggle('is-scrolled', y > 24);
-    if (y < 90 || document.querySelector('#index[open]') || mast?.contains(document.activeElement)) mast?.classList.remove('is-hidden');
-    else if (Math.abs(travel) > 12) mast?.classList.toggle('is-hidden', travel > 0);
-    lastY = y;
-    scheduled = false;
-  };
-  window.addEventListener('scroll', () => { if (!scheduled) { scheduled = true; requestAnimationFrame(updateMast); } }, { passive: true });
-  mast?.addEventListener('focusin', () => mast.classList.remove('is-hidden'));
-  updateMast();
-  const menu = document.querySelector<HTMLDialogElement>('[data-shared-menu]');
-  if (menu && menu.dataset.home !== 'true') {
-    document.querySelector('#index-open')?.addEventListener('click', () => menu.showModal());
-    document.querySelector('#index-close')?.addEventListener('click', () => menu.close());
-  }
-  menu?.addEventListener('click', event => { if (event.target === menu) menu.close(); });
-  menu?.addEventListener('keydown', event => {
-    if (event.key === 'Escape') { event.preventDefault(); menu.close(); }
+  const menu = document.querySelector<HTMLDialogElement>('#index')!;
+  const open = document.querySelector<HTMLButtonElement>('#index-open')!;
+  open.addEventListener('click', () => {
+    menu.showModal();
+    open.setAttribute('aria-expanded','true');
   });
-  menu?.addEventListener('close', () => document.querySelector('#index-open')?.setAttribute('aria-expanded', 'false'));
-  document.querySelector('#index-open')?.addEventListener('click', () => document.querySelector('#index-open')?.setAttribute('aria-expanded', 'true'));
+  menu.addEventListener('close', () => open.setAttribute('aria-expanded','false'));
+  menu.addEventListener('click', event => {
+    if ((event.target as Element).closest('a,#index-close') ||
+        (event.target === menu && event.clientX < menu.getBoundingClientRect().left)) menu.close();
+  });
+  const mast = document.querySelector<HTMLElement>('.shared-mast')!;
+  const scroll = () => mast.classList.toggle('compact',window.scrollY > 12);
+  window.addEventListener('scroll',scroll,{passive:true});
+  scroll();
 </script>
-<style is:global>
-  html{scrollbar-gutter:stable;scroll-padding-top:96px}
-  body:not(.portfolio-home){padding-top:82px}
-  body .mast.shared-mast{position:fixed;top:0;background:linear-gradient(#0d111586,transparent);backdrop-filter:none;transition:transform .28s ease,background .28s ease;will-change:transform}
-  body .mast.shared-mast.is-scrolled{background:#0d1415d6;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-  body .mast.shared-mast.is-hidden{transform:translateY(-100%)}
-  .shared-mast .brand{flex-shrink:0}.shared-mast .tools{flex-shrink:0}
-  .shared-mast nav{gap:clamp(12px,2vw,32px)}
-  .hero-copy,.signal,.journal-heading,.journal-paths{min-width:0}
-  .hero-copy h1{font-size:clamp(64px,9.9vw,177px)}
-  .journal-path{min-width:0}.journal-path small{overflow-wrap:anywhere}
-  @media(max-width:1000px){.shared-mast nav[aria-label="Primary"]{display:none}}
-  @media(max-width:800px){body:not(.portfolio-home){padding-top:68px}}
-  @media(max-width:620px){.hero-copy h1{font-size:clamp(58px,17vw,105px)}}
-  @media(prefers-reduced-motion:reduce){body .mast.shared-mast{transition:none}}
-  .shared-mast #sound{width:auto;min-width:110px;border-radius:24px;display:flex;gap:10px;padding:10px 14px;font:12px var(--body);border:1px solid var(--line);color:var(--muted)}
-  .shared-mast #sound.playing{color:var(--signal);border-color:var(--signal)}
-  .sound-bars{height:18px;display:flex;align-items:center;gap:3px}.sound-bars i{height:3px;width:2px;background:currentColor}
-  #sound.playing .sound-bars i{animation:sound-level .8s ease-in-out infinite alternate}#sound.playing .sound-bars i:nth-child(2){animation-delay:-.6s}#sound.playing .sound-bars i:nth-child(3){animation-delay:-.3s}
-  #index[data-shared-menu]{width:min(880px,calc(100vw - 32px));max-height:calc(100dvh - 48px);padding:32px;background:linear-gradient(135deg,#111b20,#0b1216);border:1px solid #65716f;box-shadow:0 24px 80px #0009}
-  #index[data-shared-menu]::backdrop{background:#020506b8;backdrop-filter:blur(2px);animation:menu-backdrop .2s ease-out}
-  #index[data-shared-menu][open]{display:grid;grid-template-columns:1fr 1fr;gap:24px 48px;animation:menu-arrive .24s cubic-bezier(.22,1,.36,1)}
-  #index .dialog-top{grid-column:1/-1;margin:0;padding-bottom:18px}
-  #index #index-close{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid #77817d;color:var(--silver);background:transparent;transition:color .18s,border-color .18s,background .18s}
-  #index #index-close:hover{color:var(--signal);border-color:var(--signal);background:#e2bb7310}
-  #index nav a{font-size:clamp(28px,4vw,48px);padding:10px 0;display:flex;justify-content:space-between}#index nav a::after{content:'↗';font-size:22px;color:var(--signal)}
-  @keyframes menu-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  @keyframes menu-backdrop{from{opacity:0}to{opacity:1}}
-  @keyframes sound-level{to{height:17px}}
-  @media(max-width:620px){.shared-mast #sound{min-width:44px;width:44px;padding:10px;justify-content:center}.shared-mast [data-sound-label]{display:none}#index[data-shared-menu][open]{grid-template-columns:1fr;padding:22px;gap:12px}}
-  @media(prefers-reduced-motion:reduce){#index[data-shared-menu][open],#index[data-shared-menu]::backdrop,#sound.playing .sound-bars i{animation:none}#sound.playing .sound-bars i{height:14px}}
+<style>
+  .skip {position:fixed;top:8px;left:8px;padding:10px;background:white;color:black;z-index:50;transform:translateY(-150%)}
+  .skip:focus{transform:none}
+  .shared-mast {display:grid;align-items:center;grid-template-columns:1fr auto 1fr;height:var(--mast);padding-inline:var(--pad);position:fixed;inset:0 0 auto;z-index:20;background:var(--paper);transition:height .3s,background .22s,color .22s}
+  .shared-mast.home:not(.compact){background:transparent}
+  .shared-mast.riding:not(.compact){color:white;--signal:white}
+  .shared-mast.compact{height:68px;box-shadow:0 1px var(--line)}
+  .brand {display:block;width:fit-content}
+  .brand img {width:clamp(68px,5.5vw,105px);height:auto;display:block;transition:translate .25s}
+  .brand:hover img {translate:4px 0}
+  .riding:not(.compact) img,#index img {filter:brightness(0) invert(1)}
+  .shared-mast nav,button,#index header,.more,.track{display:flex;align-items:center}
+  .shared-mast nav,button,#index header,.more {font:550 clamp(15px,1.12vw,21px) var(--display);letter-spacing:-.02em}
+  .shared-mast nav {gap:clamp(22px,2.9vw,60px)}
+  .shared-mast nav a {position:relative;padding-block:12px}
+  .shared-mast nav a::before {content:"";position:absolute;bottom:3px;left:0;right:0;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s}
+  .shared-mast nav :is(a:hover,[aria-current])::before{transform:scaleX(1)}
+  #index-open {justify-self:end}
+  button {gap:10px;min-height:44px}
+  #index-open path,#index-close svg {transition:transform .26s cubic-bezier(.22,.8,.3,1);transform-origin:center}
+  #index-open:is(:hover,:focus-visible) path:first-child {transform:translateX(7px)}
+  #index-open:is(:hover,:focus-visible) path:last-child {transform:translateX(-7px)}
+  #index-close:is(:hover,:focus-visible) svg {transform:rotate(90deg)}
+  #index {margin:0 0 0 auto;padding:0 var(--pad) 28px;background:var(--ink);color:var(--paper);--signal:#ff6548;width:min(100%,780px);height:100%;max-width:none;max-height:none;border:0}
+  #index[open]{display:flex;flex-direction:column;animation:slide .38s cubic-bezier(.22,.8,.3,1)}
+  #index::backdrop {background:#0d0d1173}
+  #index header,.more {justify-content:space-between;gap:12px;flex:none}
+  #index header {height:var(--mast)}
+  #index nav a {display:flex;gap:2vw;align-items:center;font:720 clamp(36px,min(7.4dvh,12vw),94px)/1.13 var(--display);letter-spacing:-.03em;border-top:1px solid #ffffff44;padding-block:1.3dvh;animation:slide .42s both;animation-delay:calc(var(--i) * .04s)}
+  #index nav small {font:14px var(--mono);color:var(--signal)}
+  #index nav :global(svg){margin-left:auto;width:.6em;height:.6em}
+  #index a:hover {color:var(--signal)}
+  .more {margin-top:auto;padding-top:16px;flex-wrap:wrap}
+  .more a {padding-block:8px}
+  .track {margin-top:14px;border-top:1px solid #ffffff44;gap:18px;padding-top:12px;font-size:13px}
+  .track:has(> :only-child[hidden]){display:none}
+  [data-ride-mode]{margin-left:auto;text-decoration:underline;text-underline-offset:4px}
+  [data-ride-mode]:hover{color:#ff7857}
+  @media(max-width:480px){.track :global(.soundtrack svg+svg){display:none}}
+  @keyframes slide{from{translate:100% 0}}
+  @media(max-width:900px){
+    .shared-mast{grid-template-columns:1fr auto}
+    .shared-mast nav{display:none}
+    #index nav a{gap:20px}
+  }
+  @media(max-height:540px){.shared-mast{height:60px}}
+  @media(max-height:740px){
+    #index{padding-bottom:12px}
+    #index header{height:60px}
+    #index nav a{padding-block:.95dvh;font-size:clamp(32px,6.85dvh,46px)}
+    .more{padding-top:8px;row-gap:2px}
+    .track{padding-top:6px;margin-top:4px}
+  }
+  @media(max-width:480px){.brand img{width:57px}button,.more{font-size:14px}}
 </style>
-<style>.shared-mast nav a[aria-current="page"]{color:var(--signal);text-decoration:underline;text-underline-offset:8px}.tools #index-open{border-radius:50%;padding:6px;width:44px;height:44px;justify-content:center}</style>
-

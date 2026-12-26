@@ -31,7 +31,8 @@ const { slug, class: className, className: legacyClass, increment = true } = Ast
         const data = await response.json();
         if (!/^[0-9]+$/.test(String(data.total))) throw new Error('Invalid count');
         if (increment) { try { sessionStorage.setItem(sessionKey, '1'); } catch {} }
-        const text = `${BigInt(data.total).toLocaleString()} views`;
+        const count = BigInt(data.total);
+        const text = `${count.toLocaleString()} ${data.local ? 'local ' : ''}${count === 1n ? 'view' : 'views'}`;
         const label = this.querySelector('span');
         if (label) label.textContent = text;
       } catch {

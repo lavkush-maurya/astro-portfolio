@@ -1,0 +1,124 @@
+---
+/* A repeating strip of asphalt highlights. The two copies meet outside
+   the bright part of each reflection, so the travel can wrap seamlessly. */
+const glints = Array.from({ length: 56 }, (_, i) => ({
+  x: (i * 193) % 710,
+  y: (i * 47) % 148,
+  width: 45 + (i * 71) % 230,
+  height: i % 7 === 0 ? 3.5 : 1.15,
+  opacity: .22 + (i % 4) * .12,
+}));
+---
+<div class="trackside" aria-hidden="true">
+  <div class="scene">
+    <img loading="lazy" class="circuit" src="/assets/circuit.webp" width="1672" height="941" alt="" />
+    <div class="slipstream">
+      <div class="lights"></div>
+      <div class="asphalt">
+        {[0,1].map(() => <svg viewBox="0 0 1000 150" preserveAspectRatio="none">
+          {glints.map(glint => <rect {...glint} fill="url(#reflection)" />)}
+        </svg>)}
+      </div>
+    </div>
+    <div class="machine">
+      <img loading="lazy" class="rider" src="/assets/apex.webp" width="1672" height="941" alt="" />
+      <div class="beams"></div>
+      <div class="glint"></div>
+    </div>
+  </div>
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="reflection">
+        <stop stop-color="#ff541a" stop-opacity="0"/>
+        <stop offset=".55" stop-color="#ffcf96"/>
+        <stop offset="1" stop-color="#ff9054" stop-opacity="0"/>
+      </linearGradient>
+      <!-- Trace in the original 1672 x 941 image coordinates. -->
+      <clipPath id="apex-rider" clipPathUnits="objectBoundingBox">
+        <path transform={`scale(${1/1672} ${1/941})`} clip-rule="evenodd" d="
+          M944 235 Q935 150 995 127 Q1065 99 1115 175
+          Q1170 151 1216 164 L1263 168 L1311 159 Q1370 129 1433 159
+          Q1453 152 1475 170 Q1515 166 1518 223 L1550 218 L1552 230
+          L1514 235 Q1510 246 1490 247 Q1490 267 1472 269 L1485 282
+          Q1537 274 1550 336 L1585 324 L1616 359 L1602 354 L1562 370
+          L1559 411 Q1609 539 1600 636 Q1665 757 1608 786 L1531 783
+          L1494 750 Q1344 756 1252 743 L1214 718 Q1199 730 1170 698
+          L1097 685 Q1062 702 1014 708 Q994 735 933 732
+          Q887 719 877 674 Q853 616 895 549 L921 501 L902 402
+          Q897 355 925 310 Q905 270 944 235 Z
+          M1024 602 C1045 576 1086 567 1111 517 L1131 568
+          L1127 590 L1133 604 Q1077 601 1024 602 Z"/>
+      </clipPath>
+    </defs>
+  </svg>
+</div>
+<style>
+  .trackside {
+    position:absolute;inset:0;z-index:-1;pointer-events:none;
+    display:flex;align-items:center;justify-content:flex-end;
+  }
+  .trackside::after {
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(#070606b8,transparent 19%,transparent 70%,#070505ec);
+  }
+  .scene {
+    width:100%;aspect-ratio:1672/941;flex:none;position:relative;overflow:hidden;
+    mask-image:linear-gradient(transparent,#000 13%,#000 83%,transparent);
+  }
+  .scene img,.machine,.beams,.slipstream {
+    position:absolute;inset:0;width:100%;height:100%;
+  }
+  .machine {transform-origin:93% 83%}
+  .slipstream,.beams {opacity:0}
+  .slipstream {mask-image:linear-gradient(90deg,transparent,#000 57%)}
+  /* Keep the complete original photo until the background is decoded. */
+  .ready .rider {clip-path:url(#apex-rider)}
+  .ready .machine::before {
+    content:'';position:absolute;left:47%;width:56%;top:77%;height:7%;
+    transform:rotate(4.4deg);
+    background:radial-gradient(ellipse,#040303 28%,#080402d9 47%,transparent 68%);
+  }
+  .beams {
+    background:
+      radial-gradient(ellipse 7% 1% at 76% 46%,#fff9,transparent),
+      radial-gradient(ellipse 6% 6% at 76% 46%,#fff7e960,transparent),
+      radial-gradient(ellipse 5% 5% at 85% 36%,#fff7e960,transparent),
+      radial-gradient(ellipse 12% 2% at 61% 29%,#ff310066,transparent);
+  }
+  .glint {
+    position:absolute;left:40%;top:8%;width:22%;height:29%;opacity:0;
+    background:radial-gradient(ellipse closest-side,#fff4df4a,#ff7e3520 45%,transparent);
+  }
+  .lights,.asphalt {position:absolute;width:200%;display:flex}
+  .lights {top:28%;height:38%;opacity:.76;transform-origin:left center}
+  .lights::before,.lights::after {
+    content:'';width:50%;
+    background:
+      radial-gradient(ellipse 16% 1% at 24% 14%,#ff4400ab,transparent),
+      radial-gradient(ellipse 24% 2% at 72% 37%,#ff912d99,transparent),
+      radial-gradient(ellipse 18% 5% at 30% 59%,#ffce8499,transparent),
+      radial-gradient(ellipse 31% 1% at 58% 72%,#ff520dcb,transparent),
+      radial-gradient(ellipse 9% 2% at 12% 79%,#ffb86d9a,transparent),
+      radial-gradient(ellipse 28% 2% at 69% 94%,#ff531066,transparent);
+  }
+  .asphalt {top:68%;height:20%;transform-origin:left center}
+  .asphalt svg {width:50%;height:100%}
+  @media(prefers-reduced-motion:no-preference) {
+    .scene {animation:arrive 1.1s cubic-bezier(.16,.8,.26,1) backwards}
+    @keyframes arrive {from {opacity:.35;scale:1.05}}
+  }
+  @media(min-aspect-ratio:37/20) {
+    .trackside {
+      width:183svh;margin-inline:auto;
+      mask-image:linear-gradient(90deg,transparent,#000 19%,#000 96%,transparent);
+    }
+  }
+  @media(max-aspect-ratio:4/5) {
+    .trackside {top:28%;bottom:4%}
+    .scene {width:min(191vw,106svh);min-width:100%}
+    .trackside::after {background:linear-gradient(#090706,transparent 27%,transparent 71%,#090706)}
+  }
+  @media(max-height:680px) and (max-aspect-ratio:4/5) {
+    .scene {width:min(191vw,98svh)}
+  }
+</style>

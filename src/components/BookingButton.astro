@@ -1,16 +1,17 @@
 ---
+import Arrow from './Arrow.astro';
 interface Props { inline?: boolean }
 const { inline = false } = Astro.props;
 ---
 {inline ? <div class="inline-booking" data-inline-booking>
   <p data-booking-status role="status">Choose a time for a 30-minute conversation.</p>
   <div data-booking-mount></div>
-  <a data-booking-fallback hidden href="https://cal.com/lavkushmaurya/30min">Choose a time on Cal.com ↗</a>
-  <noscript><a href="https://cal.com/lavkushmaurya/30min">Book a 30-minute call on Cal.com ↗</a></noscript>
+  <a data-booking-fallback hidden href="https://cal.com/lavkushmaurya/30min">Choose a time on Cal.com <Arrow direction="out" /></a>
+  <noscript><a href="https://cal.com/lavkushmaurya/30min">Book a 30-minute call on Cal.com <Arrow direction="out" /></a></noscript>
 </div> : <div class="booking-action">
   <a class="booking-button" href="https://cal.com/lavkushmaurya/30min" data-booking-button aria-haspopup="dialog">
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h4"/></svg>
-    <span>Book a 30-minute call</span><span aria-hidden="true">↗</span>
+    <span>Book a 30-minute call</span><span aria-hidden="true"><Arrow direction="out" /></span>
   </a>
 </div>}
 
@@ -48,8 +49,8 @@ const { inline = false } = Astro.props;
         clearTimeout(timeout);
         const api = host.Cal!.ns['30min'];
         api('ui', {
-          theme: 'dark', hideEventTypeDetails: !!document.querySelector('[data-inline-booking]'), layout: 'month_view',
-          cssVarsPerTheme: { dark: { 'cal-brand': '#e4bc71', 'cal-brand-emphasis': '#f2cf8a', 'cal-brand-text': '#0d1011' } },
+          theme: 'light', hideEventTypeDetails: !!document.querySelector('[data-inline-booking]'), layout: 'month_view',
+          cssVarsPerTheme: { light: { 'cal-brand': '#191915', 'cal-brand-emphasis': '#bb2b13', 'cal-brand-text': '#fff' } },
         });
         resolve(api);
       };
@@ -79,7 +80,7 @@ const { inline = false } = Astro.props;
             mount.querySelector('iframe')?.setAttribute('title', 'Book a call with Lavkush Maurya');
           }});
           api('on', { action: 'linkFailed', callback: () => { clearTimeout(timeout); fail(); } });
-          api('inline', { elementOrSelector: mount, calLink: 'lavkushmaurya/30min', config: { layout: 'month_view', theme: 'dark', useSlotsViewOnSmallScreen: 'true' } });
+          api('inline', { elementOrSelector: mount, calLink: 'lavkushmaurya/30min', config: { layout: 'month_view', theme: 'light', useSlotsViewOnSmallScreen: 'true' } });
         } catch { clearTimeout(timeout); fail(); }
       };
       if (!('IntersectionObserver' in window)) { void start(); return; }
@@ -98,7 +99,7 @@ const { inline = false } = Astro.props;
         button.setAttribute('aria-busy', 'true');
         try {
           const api = await loadBooking();
-          api('modal', { calLink: 'lavkushmaurya/30min', config: { layout: 'month_view', theme: 'dark', useSlotsViewOnSmallScreen: 'true' } });
+          api('modal', { calLink: 'lavkushmaurya/30min', config: { layout: 'month_view', theme: 'light', useSlotsViewOnSmallScreen: 'true' } });
         } catch {
           // The real link still works with JavaScript disabled or Cal blocked.
           window.location.assign(button.href);
@@ -119,8 +120,7 @@ const { inline = false } = Astro.props;
   .inline-booking :global(iframe){display:block;width:100%;max-width:100%;border:0}
   .inline-booking [hidden]{display:none!important}
   .booking-action{margin-top:28px}
-  .booking-button{display:inline-flex;align-items:center;gap:14px;min-height:48px;padding:14px 20px;background:var(--signal);color:var(--ink);font:600 14px/1.4 var(--body);text-decoration:none;text-shadow:none;transition:background .2s}
-  .booking-button:hover{background:#f2cf8a;color:var(--ink);text-shadow:none}
+  .booking-button{--fill:#6a1b09;display:inline-flex;align-items:center;gap:14px;min-height:48px;padding:14px 20px;background:var(--ink);color:white;font:600 14px/1.4 var(--body);text-decoration:none;text-shadow:none}
   .booking-button:focus-visible{outline:2px solid var(--signal);outline-offset:5px}
   .booking-button[aria-busy=true]{opacity:.65;cursor:progress}
   .booking-button svg{flex-shrink:0}

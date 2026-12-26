@@ -1,4 +1,5 @@
 ---
+import Arrow from '../components/Arrow.astro';
 import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import ViewCounter from '../components/ViewCounter.astro';
@@ -14,19 +15,19 @@ const modified = modifiedDate && Number.isFinite(modifiedDate.getTime()) && modi
 <BaseLayout title={entry.data.title} description={entry.data.summary || `${entry.data.title}: a practical development note by Lavkush Maurya.`} image={entry.data.images[0]} article={{ published, modified, section: entry.collection === 'blog' ? 'Journal' : 'Code snippets', tags: entry.data.tags }}>
   <article class="content-article" data-article data-code-annotations={JSON.stringify(codeAnnotations(entry.body))}>
     <header class="article-header">
-      <a href={`/${entry.collection}`}>← All {entry.collection === 'blog' ? 'posts' : 'snippets'}</a>
+      <a href={`/${entry.collection}`}><Arrow direction="left" /> All {entry.collection === 'blog' ? 'posts' : 'snippets'}</a>
       <h1>{entry.data.title}</h1>
       <p class="article-meta"><time datetime={published}>{formatDate(published)}</time> · {readingMinutes(entry)} min read · <a href="/about" rel="author">Lavkush Maurya</a>{modified && <> · Updated <time datetime={modified}>{formatDate(modified)}</time></>}</p>
       <ViewCounter slug={entry.id} />
       <div class="content-tags">{entry.data.tags.map(tag => <a href={`/tags/${tagSlug(tag)}`}>#{tag}</a>)}</div>
     </header>
     <div class:list={['reading-layout', {'has-toc': toc.length > 0}]}>
-    {toc.length > 0 && <aside class="reading-rail"><details class="content-toc" open><summary>On this page</summary><nav aria-label="Table of contents"><ol>{toc.map(heading => <li style={`margin-inline-start: ${(heading.depth - 2) * 1}rem`}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol></nav></details><a class="reading-top" href="#main">Back to title ↑</a></aside>}
+    {toc.length > 0 && <aside class="reading-rail"><details class="content-toc" open><summary>On this page</summary><nav aria-label="Table of contents"><ol>{toc.map(heading => <li style={`margin-inline-start: ${(heading.depth - 2) * 1}rem`}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol></nav></details><a class="reading-top" href="#main">Back to title <Arrow direction="up" /></a></aside>}
     <div class="content-prose"><slot /></div>
     </div>
     <nav class="content-pagination article-neighbors" aria-label="More articles">
-      {previous ? <a href={entryUrl(previous)}>← {previous.data.title}</a> : <span />}
-      {next && <a href={entryUrl(next)}>{next.data.title} →</a>}
+      {previous ? <a href={entryUrl(previous)}><Arrow direction="left" /> {previous.data.title}</a> : <span />}
+      {next && <a href={entryUrl(next)}>{next.data.title} <Arrow direction="right" /></a>}
     </nav>
   </article>
   <dialog class="content-lightbox" aria-label="Enlarged image"><button type="button" data-close-image>Close image ×</button><img alt="" /></dialog>

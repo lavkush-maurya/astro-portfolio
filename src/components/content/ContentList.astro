@@ -1,4 +1,5 @@
 ---
+import Arrow from '../Arrow.astro';
 import { entryUrl, formatDate, tagSlug, type ContentEntry } from '../../lib/content';
 import '../../styles/content.css';
 interface Props { entries: ContentEntry[]; title: string; description?: string; page?: number; pageSize?: number; base?: string }
@@ -19,15 +20,15 @@ const isSnippets = entries[0]?.collection === 'snippets';
         <time datetime={entry.data.date}>{formatDate(entry.data.date)}</time>
         <h2><a href={entryUrl(entry)}>{entry.data.title}</a></h2>
         <div class="content-tags">{entry.data.tags.map(tag => <a href={`/tags/${tagSlug(tag)}`}>#{tag}</a>)}</div>
-        <p>{entry.data.summary}</p><a href={entryUrl(entry)} aria-label={`Read ${entry.data.title}`}>Read {entry.collection === 'snippets' ? 'snippet' : 'article'} →</a>
+        <p>{entry.data.summary}</p><a href={entryUrl(entry)} aria-label={`Read ${entry.data.title}`}>Read {entry.collection === 'snippets' ? 'snippet' : 'article'} <Arrow direction="right" /></a>
       </article>
     </li>)}
   </ul>
   {!entries.length && <p>No posts found.</p>}
   {totalPages > 1 && <nav class="content-pagination" aria-label="Pagination" data-pagination>
-    {page > 1 ? <a href={pageUrl(page - 1)} rel="prev">← Previous</a> : <span />}
+    {page > 1 ? <a href={pageUrl(page - 1)} rel="prev"><Arrow direction="left" /> Previous</a> : <span />}
     <span>Page {page} of {totalPages}</span>
-    {page < totalPages ? <a href={pageUrl(page + 1)} rel="next">Next →</a> : <span />}
+    {page < totalPages ? <a href={pageUrl(page + 1)} rel="next">Next <Arrow direction="right" /></a> : <span />}
   </nav>}
 </section>
 <script>

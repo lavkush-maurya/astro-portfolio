@@ -1,4 +1,6 @@
 ---
+import { env } from '../lib/server/env';
+import Arrow from './Arrow.astro';
 interface Repository {
   languages?: { color?: string | null; name: string }[];
   stargazerCount: number;
@@ -10,19 +12,25 @@ interface Repository {
 interface Props { repo: Repository | string; class?: string }
 const { repo, class: className } = Astro.props;
 const data = typeof repo === 'string' ? undefined : repo;
+const identifier = typeof repo === 'string' ? repo : undefined;
+const fallbackUrl = identifier && /^[\w.-]+\/[\w.-]+$/.test(identifier) ? `https://github.com/${identifier}` : undefined;
+// Static deployments can supply the API token at runtime.
+const fetchStats = !import.meta.env.DEV || !!env('GITHUB_API_TOKEN');
 const safeUrl = (value?: string | null) => {
   try { const url = new URL(value || ''); return /^https?:$/.test(url.protocol) ? url.href : undefined; }
   catch { return undefined; }
 };
 ---
-<github-repo data-repo={typeof repo === 'string' ? repo : undefined} class={className}>
+<github-repo data-repo={fetchStats ? identifier : undefined} class={className}>
   <span data-details aria-live="polite">
     {data ? <>
       {data.languages?.[0]?.name && <span>{data.languages[0].name} · </span>}
       <span>{data.stargazerCount} stars · {data.forkCount} forks</span>
       {safeUrl(data.homepageUrl) && <a href={safeUrl(data.homepageUrl)} target="_blank" rel="noopener noreferrer"> Website</a>}
       {safeUrl(data.url) && <a href={safeUrl(data.url)} target="_blank" rel="noopener noreferrer"> GitHub</a>}
-    </> : 'GitHub statistics unavailable'}
+    </> : fallbackUrl
+      ? <a href={fallbackUrl} target="_blank" rel="noopener noreferrer">View on GitHub <Arrow size={16} /></a>
+      : 'GitHub statistics unavailable'}
   </span>
 </github-repo>
 <script>
@@ -50,7 +58,9 @@ const safeUrl = (value?: string | null) => {
           link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = label;
           target.append(document.createTextNode(' · '), link);
         }
-      } catch { target.textContent = 'GitHub statistics unavailable'; }
+      } catch {
+        // Keep the repository link when statistics are unavailable.
+      }
     }
   }
   if (!customElements.get('github-repo')) customElements.define('github-repo', GithubRepo);

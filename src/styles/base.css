@@ -1,0 +1,249 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("/assets/fonts/BricolageGrotesque-normal-300-800-latin.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/DMSans-normal-400-latin.woff2") format("woff2");
+}
+:root {
+  --display: "Bricolage Grotesque", Arial, sans-serif;
+  --body: "DM Sans", Arial, sans-serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --ink: #141412;
+  --paper: #f6f5f0;
+  --surface: #e6e5df;
+  --muted: #575853;
+  --signal: #bb2b13;
+  --red: #f74321;
+  --accent: var(--signal);
+  --silver: var(--ink);
+  --text: var(--ink);
+  --line: #15151442;
+  --border: var(--line);
+  --pad: max(4vw, (100vw - 1860px) / 2);
+  --mast: clamp(82px, 6.7vw, 120px);
+  --space: clamp(76px, 8vw, 150px);
+  font: 400 100%/1.55 var(--body);
+  background: var(--paper);
+  color: var(--ink);
+  scroll-padding-top: 68px;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+dl,
+dd,
+figure,
+ul,
+ol {
+  margin: 0;
+}
+body:not(.portfolio-home) {
+  padding-top: var(--mast);
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+button,
+input,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+button,
+summary {
+  cursor: pointer;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+:is(a, button, summary, input):focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 4px;
+}
+[hidden] {
+  display: none !important;
+}
+::selection {
+  background: #ffb39f;
+  color: #181716;
+}
+h1,
+h2,
+h3,
+h4 {
+  font: 680 1em/1.06 var(--display);
+  letter-spacing: -0.022em;
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: clamp(36px, 4vw, 80px);
+}
+.section,
+.service-page section {
+  padding: var(--space) var(--pad);
+}
+.section h2,
+.service-page h2 {
+  font: 700 clamp(48px, 7.1vw, 144px)/0.98 var(--display);
+  letter-spacing: -0.029em;
+}
+:is(h1, h2) > span {
+  color: var(--signal);
+}
+.mono,
+.kicker,
+.file-meta,
+.career-date,
+.snippet-language {
+  font: 500 clamp(12px, 0.94vw, 16px)/1.4 var(--mono);
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+.primary,
+#load-projects,
+#print-resume {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.6em;
+  padding: 1.13em 1.45em;
+  background: var(--ink);
+  color: white;
+  font: 560 clamp(15px, 1.1vw, 20px) var(--display);
+}
+:is(.primary, .booking-button, #load-projects, #print-resume) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+:is(.primary, .booking-button, #load-projects, #print-resume)::before {
+  content: "";
+  position: absolute;
+  inset: 0 -10%;
+  z-index: -1;
+  background: var(--fill, var(--signal));
+  transform: translateX(-100%) skewX(-20deg);
+  transition: transform 0.34s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+:is(.primary, .booking-button, #load-projects, #print-resume):is(:hover, :focus-visible)::before {
+  transform: translateX(0) skewX(-20deg);
+}
+:where(.steps, .views, .file-list) button, .cowl-toggle, .content-copy, .content-lightbox button {
+  transition: color 0.2s, background-color 0.2s, padding-inline-start 0.22s;
+}
+.content-copy:is(:hover, :focus-visible), .content-lightbox button:is(:hover, :focus-visible) {
+  background: var(--signal);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .file-list button:is(:hover, :focus-visible) {
+    padding-inline-start: 10px;
+  }
+  .views button svg {
+    transition: rotate 0.25s ease-out;
+  }
+  .views button:is(:hover, :focus-visible) svg {
+    rotate: -12deg;
+  }
+  :is(button, .primary, .booking-button):active:not(:disabled) {
+    scale: 0.98;
+  }
+}
+.arrow {
+  display: inline-block;
+  vertical-align: -0.22em;
+  flex-shrink: 0;
+  transition: translate 0.25s;
+}
+:is(a, button):is(:hover, :focus-visible) .arrow {
+  translate: 2px -2px;
+}
+:is(a, button):is(:hover, :focus-visible) .arrow[data-direction="up"] {
+  translate: 0 -3px;
+}
+:is(a, button):is(:hover, :focus-visible) .arrow[data-direction="down"] {
+  translate: 0 3px;
+}
+:is(a, button):is(:hover, :focus-visible) .arrow[data-direction="left"] {
+  translate: -3px 0;
+}
+:is(a, button):is(:hover, :focus-visible) .arrow[data-direction="right"] {
+  translate: 3px 0;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+@media (max-width: 800px) {
+  :root {
+    --pad: 5.2vw;
+    --space: 60px;
+    --mast: 72px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .shared-mast::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    width: 100%;
+    background: var(--red);
+    transform-origin: left;
+    animation: reading linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes reading {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shared-mast::after {
+    display: none;
+  }
+}
