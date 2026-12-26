@@ -220,30 +220,15 @@ h2 {
     scroll-behavior: auto !important;
   }
 }
-@supports (animation-timeline: scroll()) {
-  .shared-mast::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 2px;
-    width: 100%;
-    background: var(--red);
-    transform-origin: left;
-    animation: reading linear both;
-    animation-timeline: scroll(root);
-  }
-  @keyframes reading {
-    from {
-      transform: scaleX(0);
-    }
-    to {
-      transform: scaleX(1);
-    }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .shared-mast::after {
-    display: none;
-  }
+.shared-mast::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--red);
+  transform-origin: left;
+  transform: scaleX(var(--page-progress, 0));
+  pointer-events: none;
 }

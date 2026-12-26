@@ -181,12 +181,11 @@ function stopRide() {
 }
 
 function mixRide(startup = false) {
-  if (poster?.hidden) return;
   // The gauge works even when the browser blocks audio or the visitor mutes it.
   // Reserve the upper half of the dial for the manual throttle.
   const throttle = Math.max(speed * .5, rev);
   const glide = rev ? .065 : speed ? .18 : .23;
-  if (gauge) {
+  if (gauge && !poster?.hidden) {
     gauge.dispatchEvent(new CustomEvent('rpm-target', {detail: {throttle, glide}}));
   }
   if (!audible()) return;
@@ -228,7 +227,7 @@ window.addEventListener('scroll', () => {
   const elapsed = Math.max(8, Math.min(70, time - lastScroll));
   lastY = window.scrollY;
   lastScroll = time;
-  if (!distance || poster?.hidden || (!gauge && !audible())) return;
+  if (!distance || ((!gauge || poster?.hidden) && !audible())) return;
   // Use viewport lengths per second so touch, wheel and keyboard feel alike.
   // A soft ceiling keeps abrupt anchor jumps from turning into full revs.
   const velocity = distance * 1000 / (elapsed * window.innerHeight);

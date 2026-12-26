@@ -46,9 +46,17 @@ const here = Astro.url.pathname.replace(/\/$/,'');
         (event.target === menu && event.clientX < menu.getBoundingClientRect().left)) menu.close();
   });
   const mast = document.querySelector<HTMLElement>('.shared-mast')!;
-  const scroll = () => mast.classList.toggle('compact',window.scrollY > 12);
-  window.addEventListener('scroll',scroll,{passive:true});
-  scroll();
+  function updateScroll() {
+    const range = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
+    mast.classList.toggle('compact', window.scrollY > 12);
+    mast.style.setProperty('--page-progress', String(progress));
+  }
+  window.addEventListener('scroll', updateScroll, { passive: true });
+  window.addEventListener('resize', updateScroll);
+  window.addEventListener('pageshow', updateScroll);
+  new ResizeObserver(updateScroll).observe(document.body);
+  updateScroll();
 </script>
 <style>
   .skip {position:fixed;top:8px;left:8px;padding:10px;background:white;color:black;z-index:50;transform:translateY(-150%)}
