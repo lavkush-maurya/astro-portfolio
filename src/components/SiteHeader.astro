@@ -36,7 +36,9 @@ const here = Astro.url.pathname.replace(/\/$/,'');
 <script>
   const menu = document.querySelector<HTMLDialogElement>('#index')!;
   const open = document.querySelector<HTMLButtonElement>('#index-open')!;
-  open.addEventListener('click', () => {
+  menu.addEventListener('keydown', () => menu.classList.remove('pointer-open'));
+  open.addEventListener('click', event => {
+    menu.classList.toggle('pointer-open', event.detail > 0);
     menu.showModal();
     open.setAttribute('aria-expanded','true');
   });
@@ -77,6 +79,7 @@ const here = Astro.url.pathname.replace(/\/$/,'');
   .shared-mast nav :is(a:hover,[aria-current])::before{transform:scaleX(1)}
   #index-open {justify-self:end}
   button {gap:10px;min-height:44px}
+  #index.pointer-open #index-close:focus {outline:none}
   #index-open path,#index-close svg {transition:transform .26s cubic-bezier(.22,.8,.3,1);transform-origin:center}
   #index-open:is(:hover,:focus-visible) path:first-child {transform:translateX(7px)}
   #index-open:is(:hover,:focus-visible) path:last-child {transform:translateX(-7px)}

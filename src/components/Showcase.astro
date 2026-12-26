@@ -1,23 +1,6 @@
 ---
 import Arrow from './Arrow.astro';
-const projects: [url: string, image: string, name: string, description: string, concept?: boolean][] = [
-  ["https://filmfolk.com/", "/assets/cases/01-filmfolk.webp", "FilmFolk", "High interaction / Complex CMS"],
-  ["https://heymarvin.com/", "/assets/cases/02-marvin.webp", "Hey Marvin", "Custom GSAP / SSR / React / HubSpot"],
-  ["https://elitmind.com/", "/assets/cases/03-elitmind.webp", "Elitmind", "Lottie / Cookiebot CMP / Custom JS"],
-  ["https://south32hermosa.com/en_us", "/assets/cases/04-south32.webp", "South32 Hermosa", "Complex CMS / Custom JS"],
-  ["https://movedetroit.com/", "/assets/cases/05-movedetroit.webp", "MoveDetroit", "Lottie / High interaction"],
-  ["https://actorstheatre.org/", "/assets/cases/06-actors.webp", "Actors Theatre", "API fetching / Complex CMS"],
-  ["https://hasi.com/", "/assets/cases/07-hasi.webp", "Hasi", "Complex CMS / Custom JS"],
-  ["https://faulconer.webflow.io/", "/assets/cases/08-faulconer.webp", "Faulconer", "Complex CMS / Custom JS · Staging"],
-  ["https://riadata.webflow.io/", "/assets/cases/09-riadata.webp", "Ria Data", "High interaction / Layout changes · Staging", true],
-  ["https://design-interface.webflow.io/", "/assets/cases/10-interface.webp", "Webflow Interface", "Custom JS / Low interaction"],
-  ["https://ushsr.webflow.io/", "/assets/cases/11-ushsr.webp", "US HSR", "News share / Custom JS · Staging"],
-  ["https://aagc.in/", "/assets/cases/12-aagc.webp", "AAGC", "Layout changes / Template", true],
-  ["https://autoki-old.webflow.io/", "/assets/cases/13-autoki.webp", "AutoKi", "Client-First build · Staging"],
-  ["https://powerupoklahoma.org/", "/assets/cases/14-oklahoma.webp", "Power Up Oklahoma", "Custom JS / Client-First"],
-  ["https://powerupiowa.com/", "/assets/cases/15-iowa.webp", "Power Up Iowa", "Client-First build"],
-  ["https://powerupnebraska.webflow.io/", "/assets/cases/16-nebraska.webp", "Power Up Nebraska", "Client-First build · Staging"],
-];
+import { selectedProjects as projects } from '../../data/selectedProjects';
 ---
 <section id="work" class="work section" aria-labelledby="showcase-title">
   <div class="heading">
