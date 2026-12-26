@@ -117,4 +117,20 @@ import BookingButton from './BookingButton.astro';
     h1 {font-size:19svh}
     .print {width:80svh}
   }
+  /* Browser chrome changes the viewport height during a swipe. Keep the
+     portrait and typography tied to width on portrait phones. */
+  @media (max-width:600px) and (orientation:portrait) {
+    .studio {
+      height:auto;min-height:100svh;padding-top:clamp(80px,22vw,114px);
+      flex-direction:column;gap:clamp(24px,8vw,48px);
+    }
+    .bio {margin:0 auto}
+    h1 {font-size:20vw;margin-bottom:.24em}
+    .location {font-size:clamp(14px,4vw,20px)}
+    .bio :global(.booking-action) {margin-top:clamp(16px,5vw,24px)}
+    .print {
+      position:relative;flex:none;width:100vw;right:auto;bottom:auto;
+      margin:auto calc(-1 * var(--pad)) 0;
+    }
+  }
 </style>

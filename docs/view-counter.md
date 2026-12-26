@@ -10,6 +10,8 @@ The counter supports an Upstash Redis **Free** database through server-only REST
 4. Add the two credentials to the Vercel project's Production environment, with `VIEWS_REDIS_KEY=portfolio:views:production`, and redeploy. Use a separate key/database for Preview.
 5. Open a published article. Its first visit in that tab should display an increased count. Reload: the count should stay the same. A new tab session can count again. GET `/api/views/<slug>` reads without incrementing; GET `/api/views` returns the total.
 
+Vercel Marketplace installations can also supply `KV_REST_API_URL` and `KV_REST_API_TOKEN` together. The explicit Upstash pair takes precedence.
+
 Run `npm run check:views` for mocked adapter tests and `npm run build` for integration/type checks. These tests do not prove a real database is connected: verify the live endpoint after deployment. A missing credential, read-only token, exhausted quota, or provider failure returns HTTP 503 and “Views unavailable”; the UI never invents a count.
 
 Counts are approximate article visits, not unique people or a full analytics service. No IP address or user identifier is stored. Session storage suppresses repeat increments per tab where available, but it is not bot protection. The API rejects unknown/draft slugs and cross-site browser writes; determined clients can still inflate counts or consume quota. The Free plan protects against paid overages but can stop serving requests at its limits.

@@ -18,8 +18,12 @@ export async function views(slug?: string, increment = false): Promise<Response>
   try {
     // Do not let arbitrary requests create unbounded storage records.
     if (slug !== undefined && !(await knownSlugs()).has(slug)) return json({ message: 'Article not found' }, 404);
-    const url = env('UPSTASH_REDIS_REST_URL');
-    const token = env('UPSTASH_REDIS_REST_TOKEN');
+    // Use one complete provider pair. Never send a token to another provider's URL.
+    const upstashUrl = env('UPSTASH_REDIS_REST_URL');
+    const upstashToken = env('UPSTASH_REDIS_REST_TOKEN');
+    const direct = Boolean(upstashUrl || upstashToken);
+    const url = direct ? upstashUrl : env('KV_REST_API_URL');
+    const token = direct ? upstashToken : env('KV_REST_API_TOKEN');
     if (url || token) {
       if (!url || !token) return json({ message: 'View counter is unavailable' }, 503);
       const counter = createRedisViews({ url, token, key: env('VIEWS_REDIS_KEY') || 'portfolio:views:v1' });
