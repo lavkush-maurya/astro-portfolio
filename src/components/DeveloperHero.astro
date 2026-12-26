@@ -50,7 +50,12 @@ import BookingButton from './BookingButton.astro';
     mix-blend-mode:multiply;
   }
   .print img,.print canvas {position:absolute;inset:0;width:100%;height:100%;margin:0}
-  /* Clip near-white paper grain to white before multiplying onto the hero. */
+  /* Mobile Safari can composite the masked images separately from the hero.
+     Match the portrait's white directly, including in landscape. */
+  @media (any-pointer:coarse), (max-width:900px) {
+    .studio {background:#fff}
+    .print {mix-blend-mode:normal}
+  }
   .print img {filter:brightness(1.05)}
   .print img:first-child {
     mask-image:linear-gradient(transparent,black 1.2%);
